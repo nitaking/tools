@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="ja">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>日付プリント</title>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="https://tools.nitaking.dev{{path}}" />
+    <link rel="alternate" hreflang="ja" href="https://tools.nitaking.dev/date-print/" />
+    <link rel="alternate" hreflang="en" href="https://tools.nitaking.dev/date-print/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://tools.nitaking.dev/date-print/en/" />
     <meta
       name="claude:search"
-      content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste."
+      content="{{search}}"
     />
     <link
       rel="stylesheet"
@@ -83,6 +88,15 @@
         line-height: 1.05;
         font-weight: 900;
         margin: 0;
+      }
+      .lang {
+        margin-left: auto;
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding-inline: 8px;
+        color: #fff;
+        font-weight: 700;
       }
       .btn {
         min-height: 48px;
@@ -434,9 +448,10 @@
   </head>
   <body>
     <header>
-      <h1>日付プリント</h1>
+      <h1>{{h1}}</h1>
+      <a class="lang" href="{{otherPath}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{otherLabel}}</a>
       <button class="btn white" id="pick" type="button" hidden>
-        写真を追加
+        {{add}}
       </button>
     </header>
     <input
@@ -451,69 +466,69 @@
         <canvas
           id="demo"
           role="img"
-          aria-label="右下にオレンジ色の日付が入ったサンプル写真"
+          aria-label="{{demoAlt}}"
         ></canvas>
         <div>
-          <h2>写真をまとめて<wbr />ドロップ</h2>
+          <h2>{{heading}}</h2>
           <p>
-            何枚でも、フォルダごとでも大丈夫です。撮影日がすべての写真に入ります。
+            {{lead}}
           </p>
           <p>
             <button class="btn white" id="pick0" type="button">
-              写真を選ぶ
+              {{pick}}
             </button>
           </p>
           <p>
-            Googleフォトからまとめてダウンロードしたファイルは、ZIPのままドロップできます。コピーした写真は、Ctrl+V（Macは⌘+V）で貼り付けられます。
+            {{zipNote}}
           </p>
           <p>
-            写真はこのブラウザの中だけで処理し、外部に送信しません。読み込んだ写真はこのブラウザに保存され、次に開いた時も表示されます。消すには、写真の「×」か、一覧の下の「すべての写真を外す」を押してください。
+            {{privacyNote}}
           </p>
         </div>
       </section>
-      <section id="grid" aria-label="日付を入れた写真" hidden></section>
+      <section id="grid" aria-label="{{gridLabel}}" hidden></section>
       <div id="clear" hidden>
         <button class="btn white" id="clr" type="button">
-          すべての写真を外す</button
+          {{clearAll}}</button
         ><span id="clr2" hidden
-          >すべての写真を外しますか。
-          <button class="btn white" id="clry" type="button">外す</button>
+          >{{clearAsk}}
+          <button class="btn white" id="clry" type="button">{{clearYes}}</button>
           <button class="btn white" id="clrn" type="button">
-            やめる
+            {{clearNo}}
           </button></span
         >
       </div>
     </main>
-    <dialog id="view" aria-label="日付の位置">
+    <dialog id="view" aria-label="{{viewLabel}}">
       <div class="vbar">
-        <button class="btn white" id="vprev" type="button">前へ</button
+        <button class="btn white" id="vprev" type="button">{{prev}}</button
         ><span id="vno"></span
-        ><button class="btn white" id="vnext" type="button">次へ</button
-        ><button id="vclose" type="button" aria-label="閉じる">×</button>
+        ><button class="btn white" id="vnext" type="button">{{next}}</button
+        ><button id="vclose" type="button" aria-label="{{close}}">×</button>
       </div>
       <div id="stage"><canvas id="vc"></canvas></div>
       <p id="vmsg" role="status"></p>
       <div class="vctl">
         <div id="pad">
-          <button type="button" data-to="0 0" aria-label="左上の隅へ">◤</button
-          ><button type="button" data-step="0 -1" aria-label="上へ">↑</button
-          ><button type="button" data-to="1 0" aria-label="右上の隅へ">
+          <button type="button" data-to="0 0" aria-label="{{toTopLeft}}">◤</button
+          ><button type="button" data-step="0 -1" aria-label="{{up}}">↑</button
+          ><button type="button" data-to="1 0" aria-label="{{toTopRight}}">
             ◥
           </button>
-          <button type="button" data-step="-1 0" aria-label="左へ">←</button
+          <button type="button" data-step="-1 0" aria-label="{{left}}">←</button
           ><span></span
-          ><button type="button" data-step="1 0" aria-label="右へ">→</button>
-          <button type="button" data-to="0 1" aria-label="左下の隅へ">◣</button
-          ><button type="button" data-step="0 1" aria-label="下へ">↓</button
-          ><button type="button" data-to="1 1" aria-label="右下の隅へ">
+          ><button type="button" data-step="1 0" aria-label="{{right}}">→</button>
+          <button type="button" data-to="0 1" aria-label="{{toBottomLeft}}">◣</button
+          ><button type="button" data-step="0 1" aria-label="{{down}}">↓</button
+          ><button type="button" data-to="1 1" aria-label="{{toBottomRight}}">
             ◢
           </button>
         </div>
         <div class="vside">
           <button class="btn white" id="vall" type="button">
-            全部の写真にこの位置を使う</button
+            {{useForAll}}</button
           ><button class="btn white" id="vreset" type="button">
-            位置を戻す
+            {{resetPos}}
           </button>
         </div>
       </div>
@@ -521,20 +536,20 @@
     <footer id="foot" hidden>
       <div class="in">
         <p id="msg" role="status"></p>
-        <div id="fmt" role="radiogroup" aria-label="日付の形"></div>
-        <div id="style" role="radiogroup" aria-label="日付の字の種類"></div>
+        <div id="fmt" role="radiogroup" aria-label="{{fmtLabel}}"></div>
+        <div id="style" role="radiogroup" aria-label="{{styleLabel}}"></div>
         <div id="free" hidden>
           <input
             type="datetime-local"
             id="fdate"
             max="9999-12-31T23:59"
-            aria-label="スタンプにする日付"
-          /><button class="btn" id="fcopy" type="button">日付だけコピー</button>
+            aria-label="{{freeLabel}}"
+          /><button class="btn" id="fcopy" type="button">{{copyDateOnly}}</button>
         </div>
         <button class="btn" id="save" type="button"></button>
       </div>
     </footer>
-    <script src="main.js"></script>
+    <script src="/date-print/main.js"></script>
     <script
       type="module"
       src="https://static.cloudflareinsights.com/beacon.min.js"

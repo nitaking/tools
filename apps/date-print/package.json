@@ -1,8 +1,9 @@
 {
   "name": "date-print",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --minify --target=es2022 --outfile=../../dist/date-print/main.js && cp index.html ../../dist/date-print/",
+    "build": "node build.mjs",
     "typecheck": "tsc --noEmit"
   }
 }

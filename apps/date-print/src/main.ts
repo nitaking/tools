@@ -1,4 +1,10 @@
 // @ts-nocheck -- moved as-is from the inline script; types are added as code moves into packages/
+import { messages } from "./messages";
+
+// 画面の言語は <html lang> で決まる（ビルドで言語ごとの HTML を作る）
+const LANG = document.documentElement.lang === "en" ? "en" : "ja";
+const MSG = messages[LANG];
+
 /* ---------- 画像ファイルの読み書き（画素とメタ情報を分けて扱う） ---------- */
 const ascii = (u, a, n) => String.fromCharCode(...u.subarray(a, a + n));
 const be32 = (u, p) =>
@@ -50,7 +56,7 @@ function parseJpeg(u) {
   const segs = [];
   let p = 2;
   while (p < u.length) {
-    if (u[p] !== 0xff) throw Error("JPEGの構造を読み取れませんでした");
+    if (u[p] !== 0xff) throw Error(MSG.jpegBroken);
     while (u[p + 1] === 0xff) p++;
     const m = u[p + 1];
     if (m === 0xda) break;
@@ -109,8 +115,8 @@ function openJpeg(u) {
     ),
     notes = [];
   if (segs.some(isMpf))
-    notes.push("HDR表示用などの補助画像は引き継げません。");
-  if (!rgb) notes.push("RGBに変換して保存します。");
+    notes.push(MSG.noteAux);
+  if (!rgb) notes.push(MSG.noteRgb);
   // 再圧縮で荒くならないよう、元の画質が低くても0.92以上で書き出す
   return {
     mime: "image/jpeg",
@@ -182,9 +188,9 @@ function openPng(u) {
     (c) => !drop.includes(c.t) && (useColor || !color.includes(c.t)),
   );
   if (u[24] === 16)
-    notes.push("1色16ビットの画像は8ビットで保存します。");
+    notes.push(MSG.note16);
   if (cs.some((c) => c.t === "acTL"))
-    notes.push("アニメーションは最初のコマだけ保存します。");
+    notes.push(MSG.noteAnim);
   const ex = cs.find((c) => c.t === "eXIf");
   return {
     mime: "image/png",
@@ -251,7 +257,7 @@ function openWebp(u) {
   const cs = riffChunks(u),
     get = (t) => cs.find((c) => c.t === t),
     cut = (c) => u.subarray(c.a, c.b);
-  if (get("ANIM")) throw Error("アニメーションWebPには対応していません");
+  if (get("ANIM")) throw Error(MSG.animWebp);
   const ex = get("EXIF"),
     ic = get("ICCP"),
     xm = get("XMP ");
@@ -327,9 +333,9 @@ async function openImage(file) {
     return openWebp(u);
   if (ascii(u, 4, 4) === "ftyp")
     throw Error(
-      "HEICなどの形式には対応していません。JPEGに書き出してから選んでください",
+      MSG.heic,
     );
-  throw Error("JPEG・PNG・WebPの画像を選んでください");
+  throw Error(MSG.notImage);
 }
 
 // 記録された画素の並び → 見た目の向き、への変換行列
@@ -357,7 +363,7 @@ async function decode(file, im) {
     bmp = await createImageBitmap(file, { colorSpaceConversion: "none" });
   } catch {
     throw Error(
-      "この写真は読み込めませんでした。別の形式で保存し直してから試してください",
+      MSG.cantLoad,
     );
   }
   const o = im.exif.orient,
@@ -374,7 +380,7 @@ async function decode(file, im) {
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");
-  if (!g) throw Error("画像が大きすぎて、このブラウザでは処理できません");
+  if (!g) throw Error(MSG.tooBig);
   g.setTransform(orientation(o, w, h).inverse());
   g.drawImage(bmp, 0, 0);
   bmp.close();
@@ -393,10 +399,10 @@ async function stampFile(file, date, fmt, style, pos) {
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");
-  if (!g) throw Error("画像が大きすぎて、このブラウザでは処理できません");
+  if (!g) throw Error(MSG.tooBig);
   g.fillRect(w - 1, h - 1, 1, 1);
   if (!g.getImageData(w - 1, h - 1, 1, 1).data[3])
-    throw Error("画像が大きすぎて、このブラウザでは処理できません");
+    throw Error(MSG.tooBig);
   g.clearRect(w - 1, h - 1, 1, 1);
   g.drawImage(bmp, 0, 0);
   bmp.close();
@@ -412,10 +418,10 @@ async function stampFile(file, date, fmt, style, pos) {
   );
   const raw = await new Promise((r) => c.toBlob(r, im.mime, im.quality));
   c.width = c.height = 0;
-  if (!raw) throw Error("画像を書き出せませんでした");
+  if (!raw) throw Error(MSG.cantExport);
   if (raw.type !== im.mime)
     throw Error(
-      "このブラウザはWebPの書き出しに対応していません。ChromeかFirefoxで開いてください",
+      MSG.noWebp,
     );
   return new Blob(
     im.rebuild(new Uint8Array(await raw.arrayBuffer()), w, h),
@@ -435,7 +441,7 @@ async function stampPng(file, date, fmt, style, pos) {
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");
-  if (!g) throw Error("画像が大きすぎて、このブラウザでは処理できません");
+  if (!g) throw Error(MSG.tooBig);
   g.setTransform(orientation(o, bmp.width, bmp.height));
   g.drawImage(bmp, 0, 0);
   bmp.close();
@@ -444,7 +450,7 @@ async function stampPng(file, date, fmt, style, pos) {
   const png = await new Promise((r) => c.toBlob(r, "image/png"));
   c.width = c.height = 0;
   if (!png)
-    throw Error("画像が大きすぎて、このブラウザでは処理できません");
+    throw Error(MSG.tooBig);
   return png;
 }
 
@@ -470,8 +476,8 @@ function stampOnly(date, fmt, style) {
 // フィルムカメラの日付は、小さな表示器の光をフィルムに直接焼き付けたもの。
 // 字の形を小さな作業用キャンバスに描き、光の広がり（芯・縁・もや）と粒子を画素ごとに計算してから写真に重ねる。
 const STYLES = [
-  ["seg", "セグメント"],
-  ["dot", "ドット"],
+  ["seg", MSG.styles.seg],
+  ["dot", MSG.styles.dot],
 ];
 const SEG = {
   0: "abcdef",
@@ -845,12 +851,25 @@ function drawStamp(g, w, h, date, fmt, style, pos) {
   L.base.width = L.lit.width = 0;
 }
 const FMT = ["ymd", "full", "dt"];
+// 年月日の並び。日本語の画面は年月日で固定し、英語の画面はブラウザの地域の並びに合わせる
+const ORDER = (() => {
+  if (LANG !== "en") return "ymd";
+  const o = new Intl.DateTimeFormat(navigator.language)
+    .formatToParts(new Date(2001, 1, 3))
+    .map((x) => ({ year: "y", month: "m", day: "d" })[x.type] || "")
+    .join("");
+  return o === "mdy" || o === "dmy" ? o : "ymd";
+})();
 function formatDate(v, f) {
   const a = /^(\d{4,})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v || "");
   if (!a) return "";
   const [, y, m0, d0, H, M] = a,
-    s = `'${y.slice(-2)} ${String(+m0).padStart(2)} ${String(+d0).padStart(2)}`;
-  return { ymd: s, full: `${y}.${m0}.${d0}`, dt: `${s}  ${H}:${M}` }[f];
+    yy = `'${y.slice(-2)}`,
+    mm = String(+m0).padStart(2),
+    dd = String(+d0).padStart(2),
+    s = { ymd: `${yy} ${mm} ${dd}`, mdy: `${mm} ${dd} ${yy}`, dmy: `${dd} ${mm} ${yy}` }[ORDER].trimStart(),
+    full = { ymd: `${y}.${m0}.${d0}`, mdy: `${m0}.${d0}.${y}`, dmy: `${d0}.${m0}.${y}` }[ORDER];
+  return { ymd: s, full, dt: `${s}  ${H}:${M}` }[f];
 }
 
 /* ---------- ZIP（無圧縮） ---------- */
@@ -907,7 +926,7 @@ async function makeZip(list) {
     at += 30 + n.length + u.length;
     if (at > 4e9)
       throw Error(
-        "合計が4GBを超えるため、ZIPにできません。枚数を減らしてください",
+        MSG.zipTooBig,
       );
   }
   const e = new Uint8Array(22),
@@ -927,11 +946,11 @@ async function readZip(file) {
   );
   let e = tail.length - 22;
   while (e >= 0 && le32(tail, e) !== 0x06054b50) e--;
-  if (e < 0) throw Error("ZIPを読み取れませんでした");
+  if (e < 0) throw Error(MSG.zipBroken);
   const at = le32(tail, e + 16),
     len = le32(tail, e + 12);
   if (at === 0xffffffff)
-    throw Error("ZIPが大きすぎます。分けてダウンロードしてください");
+    throw Error(MSG.zipHuge);
   const u = new Uint8Array(await file.slice(at, at + len).arrayBuffer()),
     u16 = (p) => u[p] | (u[p + 1] << 8),
     out = [];
@@ -970,7 +989,7 @@ async function readZip(file) {
               .stream()
               .pipeThrough(new DecompressionStream("deflate-raw")),
           ).blob();
-        else if (method) throw Error("対応していない圧縮形式です");
+        else if (method) throw Error(MSG.zipMethod);
         return new File([b], name, { lastModified: time });
       },
     };
@@ -1032,7 +1051,7 @@ async function walk(e, out) {
   };
   const copyStamp = (date) => {
     let p;
-    say("コピーしています");
+    say(MSG.copying);
     try {
       p = navigator.clipboard.write([
         new ClipboardItem({ "image/png": stampOnly(date, fmt, style) }),
@@ -1043,13 +1062,13 @@ async function walk(e, out) {
     p.then(
       () =>
         say(
-          "日付のスタンプをコピーしました。貼り付け先でCtrl+V（Macは⌘+V）を押してください。",
+          MSG.stampCopied,
         ),
       (e) =>
         say(
           e?.name === "NotAllowedError"
-            ? "クリップボードの使用が許可されていないため、コピーできませんでした。"
-            : "このブラウザではコピーできませんでした。",
+            ? MSG.clipDenied
+            : MSG.clipFailed,
         ),
     );
   };
@@ -1215,7 +1234,7 @@ async function walk(e, out) {
       } catch (e) {
         if (e?.name === "QuotaExceededError") full = true;
       }
-    if (full) say("一部の写真は、再読み込みすると消えます。");
+    if (full) say(MSG.willVanish);
   }
   async function restore() {
     const out = [];
@@ -1323,7 +1342,7 @@ async function walk(e, out) {
   $("vall").onclick = () => {
     for (const o of items) if (o !== cur) setPos(o, cur.pos);
     $("vmsg").textContent =
-      `${items.length}枚の日付をこの位置にそろえました。`;
+      MSG.aligned(items.length);
   };
   $("pad").onclick = (e) => {
     const b = e.target.closest("button");
@@ -1406,7 +1425,7 @@ async function walk(e, out) {
     i.canvas = el("canvas");
     i.canvas.style.aspectRatio = `${i.w}/${i.h}`;
     i.btn = el("button", { type: "button", className: "open" });
-    i.btn.setAttribute("aria-label", `${name}を開いて日付の位置を変える`);
+    i.btn.setAttribute("aria-label", MSG.openLabel(name));
     i.btn.append(i.canvas);
     i.btn.onclick = () => view(i);
     const t = el("input", {
@@ -1415,8 +1434,8 @@ async function walk(e, out) {
         max: "9999-12-31",
       }),
       x = el("button", { type: "button", textContent: "×" });
-    t.setAttribute("aria-label", `${name}の日付`);
-    x.setAttribute("aria-label", `${name}を外す`);
+    t.setAttribute("aria-label", MSG.dateLabel(name));
+    x.setAttribute("aria-label", MSG.removeLabel(name));
     t.onchange = () => {
       if (t.value) i.date = t.value + i.date.slice(10);
       else t.value = i.date.slice(0, 10);
@@ -1435,20 +1454,20 @@ async function walk(e, out) {
     };
     d.append(t);
     if (!i.known)
-      d.append(el("small", { textContent: "撮影日の記録なし" }));
+      d.append(el("small", { textContent: MSG.noDate }));
     if (canCopy) {
       const c = el("button", {
         type: "button",
         className: "copy",
-        textContent: "コピー",
+        textContent: MSG.copy,
       });
-      c.setAttribute("aria-label", `${name}をコピー`);
+      c.setAttribute("aria-label", MSG.copyLabel(name));
       d.append(c);
       // SafariはクリックのなかでClipboardItemにPromiseを渡す形でないと拒否するので、awaitを挟まない
       c.onclick = () => {
         if (busy) return;
         let err, p;
-        say("コピーしています");
+        say(MSG.copying);
         try {
           p = navigator.clipboard.write([
             new ClipboardItem({
@@ -1470,58 +1489,57 @@ async function walk(e, out) {
         p.then(
           () =>
             say(
-              "コピーしました。貼り付け先でCtrl+V（Macは⌘+V）を押してください。",
+              MSG.copied,
             ),
           (e) =>
             say(
               err
-                ? `${err.message}。`
+                ? MSG.sentence(err.message)
                 : (e?.name === "NotAllowedError"
-                    ? "クリップボードの使用が許可されていないため、コピーできませんでした。"
-                    : "このブラウザではコピーできませんでした。") +
-                    "写真を右クリックして「画像をコピー」を選ぶと、画面に表示中の大きさ（元より小さい画像）でコピーできます。",
+                    ? MSG.clipDenied
+                    : MSG.clipFailed) +
+                    MSG.rightClick,
             ),
         );
       };
       const s = el("button", {
         type: "button",
         className: "copy",
-        textContent: "日付だけコピー",
+        textContent: MSG.copyDateOnly,
       });
-      s.setAttribute("aria-label", `${name}の日付だけコピー`);
+      s.setAttribute("aria-label", MSG.copyDateLabel(name));
       d.append(s);
       s.onclick = () => copyStamp(i.date);
     }
     // 写真の情報。EXIFの文字列はtextContentで入れる
     const m = i.meta || {},
       ex = m.exif || {},
-      dt = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(ex.date || ""),
-      mp = Math.round((i.w * i.h) / 1e4);
+      dt = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(ex.date || "");
     const rows = [
-      ["カメラ", ex.camera],
-      ["サイズ", `${i.w} × ${i.h}${mp ? `（約${mp}万画素）` : ""}`],
+      [MSG.camera, ex.camera],
+      [MSG.size, MSG.sizeValue(i.w, i.h)],
       [
-        "形式",
+        MSG.format,
         {
           "image/jpeg": "JPEG",
           "image/png": "PNG",
           "image/webp": "WebP",
         }[m.mime],
       ],
-      ["容量", bytes(i.file.size)],
-      ["画質", m.est > 0 && `約${Math.round(m.est * 100)}（推定）`],
+      [MSG.fileSize, bytes(i.file.size)],
+      [MSG.quality, m.est > 0 && MSG.qualityValue(Math.round(m.est * 100))],
       [
-        "撮影日時",
-        i.known && `${dt[1]}年${+dt[2]}月${+dt[3]}日 ${dt[4]}:${dt[5]}`,
+        MSG.shotAt,
+        i.known && MSG.shotValue(dt),
       ],
     ].filter((r) => r[1]);
     const b = el("button", {
         type: "button",
         className: "copy",
-        textContent: "情報",
+        textContent: MSG.info,
       }),
       dl = el("dl", { hidden: true });
-    b.setAttribute("aria-label", `${name}の情報`);
+    b.setAttribute("aria-label", MSG.infoLabel(name));
     b.setAttribute("aria-expanded", "false");
     for (const [k, v] of rows)
       dl.append(
@@ -1551,10 +1569,10 @@ async function walk(e, out) {
     $("pick").disabled = $("pick0").disabled = !!busy;
     $("save").textContent =
       busy === "save"
-        ? "中止する"
+        ? MSG.stop
         : n > 1
-          ? `${n}枚をまとめて保存`
-          : "保存する";
+          ? MSG.saveAll(n)
+          : MSG.save;
     $("save").disabled = busy !== "save" && !!busy;
     for (const v of FMT) {
       $("fmt-" + v).checked = v === fmt;
@@ -1570,7 +1588,7 @@ async function walk(e, out) {
     if (busy || !list.length) return;
     busy = "add";
     show();
-    say("読み込んでいます");
+    say(MSG.loading);
     const todo = [],
       bad = [];
     let heic = 0,
@@ -1584,7 +1602,7 @@ async function walk(e, out) {
       try {
         todo.push(...(await readZip(await f.open())));
       } catch (e) {
-        bad.push(`${f.name}：${e.message}。`);
+        bad.push(MSG.fileError(f.name, e.message));
       }
     }
     const ok = todo.filter((f) =>
@@ -1599,7 +1617,7 @@ async function walk(e, out) {
         }),
       );
     for (const f of ok) {
-      say(`読み込んでいます ${++n} / ${ok.length}枚`);
+      say(MSG.loadingN(++n, ok.length));
       try {
         const file = await f.open(),
           im = await openImage(file),
@@ -1609,7 +1627,7 @@ async function walk(e, out) {
           img.src = url;
           await img.decode();
         } catch {
-          throw Error("画像を表示できません");
+          throw Error(MSG.cantShow);
         } finally {
           URL.revokeObjectURL(url);
         }
@@ -1652,19 +1670,19 @@ async function walk(e, out) {
         $("start").hidden = true;
         io.observe(it.tile);
       } catch (e) {
-        bad.push(`${f.name}：${e.message}。`);
+        bad.push(MSG.fileError(f.name, e.message));
       }
     }
     if (heic)
       bad.push(
-        `HEICの写真${heic}枚は読み込めません。JPEGに変換してからドロップしてください。`,
+        MSG.heicSkipped(heic),
       );
     if (other)
       bad.push(
-        `動画など、対応していないファイル${other}件は除きました。`,
+        MSG.otherSkipped(other),
       );
     if (!ok.length && !bad.length)
-      bad.push("JPEG・PNG・WebPの写真が見つかりませんでした。");
+      bad.push(MSG.noneFound);
     busy = "";
     say(bad.join("\n"));
     show();
@@ -1685,7 +1703,7 @@ async function walk(e, out) {
       if (files.length) return add(files);
       if (!busy)
         say(
-          "写真のファイルを受け取れませんでした。パソコンに保存してからドロップしてください。",
+          MSG.noFiles,
         );
       return;
     }
@@ -1694,10 +1712,10 @@ async function walk(e, out) {
       for (const e of es) await walk(e, out);
     } catch {
       return say(
-        "フォルダを読み取れませんでした。中の写真を選んでドロップしてください。",
+        MSG.folderFailed,
       );
     }
-    out.length ? add(out) : say("フォルダの中に写真がありませんでした。");
+    out.length ? add(out) : say(MSG.folderEmpty);
   }
   // claude.aiの中ではdownloadsだけが保存できる。window.claudeは後から現れることがあるので、使う時に確かめる
   function ask() {
@@ -1720,7 +1738,7 @@ async function walk(e, out) {
   }
   async function ready() {
     if (dl || (!window.claude?.use && self === top)) return;
-    say("保存の準備をしています");
+    say(MSG.preparing);
     none = false;
     for (
       const end = Date.now() + 1e4;
@@ -1746,7 +1764,7 @@ async function walk(e, out) {
     let n = 0;
     for (const i of set) {
       if (stop) return null;
-      say(`日付を入れています ${++n} / ${set.length}枚`);
+      say(MSG.stamping(++n, set.length));
       try {
         const blob = await stampFile(i.file, i.date, fmt, style, i.pos),
           base = i.dir + i.file.name;
@@ -1756,11 +1774,11 @@ async function walk(e, out) {
         used.add(name.toLowerCase());
         out.push({ name, blob, time: i.file.lastModified });
       } catch (e) {
-        bad.push(`${i.file.name}：${e.message}。`);
+        bad.push(MSG.fileError(i.file.name, e.message));
       }
     }
     if (stop) return null;
-    if (!out.length) throw Error(bad.join("\n").replace(/。$/, ""));
+    if (!out.length) throw Error(bad.join("\n").replace(MSG.endRe, ""));
     if (set.length === 1)
       return {
         name: out[0].name
@@ -1781,7 +1799,7 @@ async function walk(e, out) {
   $("save").onclick = async () => {
     if (busy === "save") {
       stop = true;
-      say("中止しています");
+      say(MSG.stopping);
       return;
     }
     if (busy || !items.length) return;
@@ -1812,27 +1830,27 @@ async function walk(e, out) {
       if (last && !stop) {
         await deliver(last.name, last.blob);
         say(
-          `${last.count}枚を書き出しました（${bytes(last.blob.size)}）。` +
+          MSG.exported(last.count, bytes(last.blob.size)) +
             (last.bad.length
-              ? `\n次の写真は入っていません。\n${last.bad.join("\n")}`
+              ? `\n${MSG.notIncluded}\n${last.bad.join("\n")}`
               : ""),
         );
-      } else say("中止しました。");
+      } else say(MSG.stopped);
     } catch (e) {
       say(
         {
           none: canCopy
-            ? "この画面ではファイルに保存できません。写真の「コピー」を使うか、claude.aiにログインしたブラウザで開き直してください。"
-            : "この画面では保存できません。claude.aiにログインしたブラウザで開き直してください。",
-          declined: "保存を取り消しました。",
+            ? MSG.saveNoneCopy
+            : MSG.saveNone,
+          declined: MSG.declined,
           rate_limited:
-            "保存が続いたため受け付けられませんでした。少し待ってから、もう一度保存してください。",
+            MSG.rateLimited,
           too_large:
-            "ファイルが大きすぎて保存できません。枚数を減らしてください。",
+            MSG.tooLarge,
         }[e?.code] ||
           (e?.code
-            ? "この画面では保存できません。パソコンのブラウザで開いてください。"
-            : `${e?.message || "保存できませんでした"}。`),
+            ? MSG.saveOther
+            : MSG.sentence(e?.message || MSG.saveFailed)),
       );
     }
     busy = "";

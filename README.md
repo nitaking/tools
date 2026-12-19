@@ -8,9 +8,10 @@ The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, 
 
 ### Date Print (日付プリント)
 
-<https://tools.nitaking.dev/date-print/>
+- Japanese: <https://tools.nitaking.dev/date-print/>
+- English: <https://tools.nitaking.dev/date-print/en/>
 
-Adds a film-camera-style date stamp to photos. The interface is in Japanese.
+Adds a film-camera-style date stamp to photos.
 
 - Supports JPEG, PNG, and WebP. Drag and drop any number of photos, folders, or ZIP files.
 - Reads the capture date recorded in each photo and uses it as the stamp. You can change the date for each photo.
@@ -19,14 +20,17 @@ Adds a film-camera-style date stamp to photos. The interface is in Japanese.
 - Copies the stamped photo, or just the date stamp as a transparent PNG, to the clipboard.
 - Keeps the loaded photos, dates, and stamp positions in the browser (IndexedDB), so they are still there after a reload. You can remove all of them with one button.
 - Photos are processed and stored in the browser only and are never uploaded.
+- The Japanese page writes the date as year, month, day. The English page follows the order of the browser's region, such as month, day, year in the United States.
 
 ## Structure
 
 ```
 apps/
   date-print/
-    index.html        The page and its styles
+    index.html        The page template and its styles
+    build.mjs         Bundles the script and writes one page for each language
     src/main.ts       The script
+    src/messages.ts   The Japanese and English text
 public/
   _headers            Response headers (Content-Security-Policy, etc.)
   _redirects          Redirects / to /date-print/

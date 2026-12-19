@@ -1,0 +1,291 @@
+// 画面の文言。値が文字列の項目は index.html の {{名前}} にも入る（build.mjs）。
+// エラーの文は文末の句点を付けずに書き、表示する側で sentence / fileError を通す。
+
+const ja = {
+  lang: "ja",
+  title: "日付プリント",
+  description:
+    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。",
+  search:
+    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+  path: "/date-print/",
+  otherPath: "/date-print/en/",
+  otherLang: "en",
+  otherLabel: "English",
+
+  h1: "日付プリント",
+  add: "写真を追加",
+  demoAlt: "右下にオレンジ色の日付が入ったサンプル写真",
+  heading: "写真をまとめて<wbr />ドロップ",
+  lead: "何枚でも、フォルダごとでも大丈夫です。撮影日がすべての写真に入ります。",
+  pick: "写真を選ぶ",
+  zipNote:
+    "Googleフォトからまとめてダウンロードしたファイルは、ZIPのままドロップできます。コピーした写真は、Ctrl+V（Macは⌘+V）で貼り付けられます。",
+  privacyNote:
+    "写真はこのブラウザの中だけで処理し、外部に送信しません。読み込んだ写真はこのブラウザに保存され、次に開いた時も表示されます。消すには、写真の「×」か、一覧の下の「すべての写真を外す」を押してください。",
+  gridLabel: "日付を入れた写真",
+  clearAll: "すべての写真を外す",
+  clearAsk: "すべての写真を外しますか。",
+  clearYes: "外す",
+  clearNo: "やめる",
+  viewLabel: "日付の位置",
+  prev: "前へ",
+  next: "次へ",
+  close: "閉じる",
+  toTopLeft: "左上の隅へ",
+  up: "上へ",
+  toTopRight: "右上の隅へ",
+  left: "左へ",
+  right: "右へ",
+  toBottomLeft: "左下の隅へ",
+  down: "下へ",
+  toBottomRight: "右下の隅へ",
+  useForAll: "全部の写真にこの位置を使う",
+  resetPos: "位置を戻す",
+  fmtLabel: "日付の形",
+  styleLabel: "日付の字の種類",
+  freeLabel: "スタンプにする日付",
+  copyDateOnly: "日付だけコピー",
+
+  styles: { seg: "セグメント", dot: "ドット" },
+
+  jpegBroken: "JPEGの構造を読み取れませんでした",
+  noteAux: "HDR表示用などの補助画像は引き継げません。",
+  noteRgb: "RGBに変換して保存します。",
+  note16: "1色16ビットの画像は8ビットで保存します。",
+  noteAnim: "アニメーションは最初のコマだけ保存します。",
+  animWebp: "アニメーションWebPには対応していません",
+  heic: "HEICなどの形式には対応していません。JPEGに書き出してから選んでください",
+  notImage: "JPEG・PNG・WebPの画像を選んでください",
+  cantLoad:
+    "この写真は読み込めませんでした。別の形式で保存し直してから試してください",
+  tooBig: "画像が大きすぎて、このブラウザでは処理できません",
+  cantExport: "画像を書き出せませんでした",
+  noWebp:
+    "このブラウザはWebPの書き出しに対応していません。ChromeかFirefoxで開いてください",
+  cantShow: "画像を表示できません",
+  zipTooBig: "合計が4GBを超えるため、ZIPにできません。枚数を減らしてください",
+  zipBroken: "ZIPを読み取れませんでした",
+  zipHuge: "ZIPが大きすぎます。分けてダウンロードしてください",
+  zipMethod: "対応していない圧縮形式です",
+
+  copying: "コピーしています",
+  stampCopied:
+    "日付のスタンプをコピーしました。貼り付け先でCtrl+V（Macは⌘+V）を押してください。",
+  copied: "コピーしました。貼り付け先でCtrl+V（Macは⌘+V）を押してください。",
+  clipDenied:
+    "クリップボードの使用が許可されていないため、コピーできませんでした。",
+  clipFailed: "このブラウザではコピーできませんでした。",
+  rightClick:
+    "写真を右クリックして「画像をコピー」を選ぶと、画面に表示中の大きさ（元より小さい画像）でコピーできます。",
+  willVanish: "一部の写真は、再読み込みすると消えます。",
+  aligned: (n: number) => `${n}枚の日付をこの位置にそろえました。`,
+
+  openLabel: (name: string) => `${name}を開いて日付の位置を変える`,
+  dateLabel: (name: string) => `${name}の日付`,
+  removeLabel: (name: string) => `${name}を外す`,
+  copyLabel: (name: string) => `${name}をコピー`,
+  copyDateLabel: (name: string) => `${name}の日付だけコピー`,
+  infoLabel: (name: string) => `${name}の情報`,
+  noDate: "撮影日の記録なし",
+  copy: "コピー",
+  info: "情報",
+
+  camera: "カメラ",
+  size: "サイズ",
+  sizeValue: (w: number, h: number) => {
+    const mp = Math.round((w * h) / 1e4);
+    return `${w} × ${h}${mp ? `（約${mp}万画素）` : ""}`;
+  },
+  format: "形式",
+  fileSize: "容量",
+  quality: "画質",
+  qualityValue: (q: number) => `約${q}（推定）`,
+  shotAt: "撮影日時",
+  // dt は EXIF の日時を「年・月・日・時・分」に分けたもの（添字は1から）
+  shotValue: (dt: string[]) =>
+    `${dt[1]}年${+dt[2]}月${+dt[3]}日 ${dt[4]}:${dt[5]}`,
+
+  stop: "中止する",
+  saveAll: (n: number) => `${n}枚をまとめて保存`,
+  save: "保存する",
+  loading: "読み込んでいます",
+  loadingN: (n: number, total: number) => `読み込んでいます ${n} / ${total}枚`,
+  heicSkipped: (n: number) =>
+    `HEICの写真${n}枚は読み込めません。JPEGに変換してからドロップしてください。`,
+  otherSkipped: (n: number) =>
+    `動画など、対応していないファイル${n}件は除きました。`,
+  noneFound: "JPEG・PNG・WebPの写真が見つかりませんでした。",
+  noFiles:
+    "写真のファイルを受け取れませんでした。パソコンに保存してからドロップしてください。",
+  folderFailed:
+    "フォルダを読み取れませんでした。中の写真を選んでドロップしてください。",
+  folderEmpty: "フォルダの中に写真がありませんでした。",
+  preparing: "保存の準備をしています",
+  stamping: (n: number, total: number) => `日付を入れています ${n} / ${total}枚`,
+  stopping: "中止しています",
+  exported: (n: number, size: string) => `${n}枚を書き出しました（${size}）。`,
+  notIncluded: "次の写真は入っていません。",
+  stopped: "中止しました。",
+  saveNoneCopy:
+    "この画面ではファイルに保存できません。写真の「コピー」を使うか、claude.aiにログインしたブラウザで開き直してください。",
+  saveNone:
+    "この画面では保存できません。claude.aiにログインしたブラウザで開き直してください。",
+  declined: "保存を取り消しました。",
+  rateLimited:
+    "保存が続いたため受け付けられませんでした。少し待ってから、もう一度保存してください。",
+  tooLarge: "ファイルが大きすぎて保存できません。枚数を減らしてください。",
+  saveOther: "この画面では保存できません。パソコンのブラウザで開いてください。",
+  saveFailed: "保存できませんでした",
+
+  fileError: (name: string, msg: string) => `${name}：${msg}。`,
+  sentence: (msg: string) => `${msg}。`,
+  endRe: /。$/,
+};
+
+const photos = (n: number) => (n === 1 ? "1 photo" : `${n} photos`);
+
+const en: typeof ja = {
+  lang: "en",
+  title: "Date Print: add a film camera date stamp to photos",
+  description:
+    "Add a film-camera-style date stamp to your photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all.",
+  search:
+    "A tool that adds a film-camera-style date stamp to photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all. You can paste a copied photo, and copy a stamped photo to the clipboard. You can also copy only the date stamp as an image with a transparent background, and paste it into a tool such as Canva. The date comes in two styles, segment and dot. The tool keeps the pixel dimensions and the metadata, such as EXIF. The browser stores the photos you load, so they remain after a reload. Open a photo to move its date stamp in fixed steps with the arrow buttons, or to a corner in one step. Each photo shows its camera model, image size, and quality. Photos are laid out on a red screen. date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+  path: "/date-print/en/",
+  otherPath: "/date-print/",
+  otherLang: "ja",
+  otherLabel: "日本語",
+
+  h1: "Date Print",
+  add: "Add photos",
+  demoAlt: "Sample photo with an orange date stamp in the bottom-right corner",
+  heading: "Drop your photos here",
+  lead: "Drop any number of photos, or whole folders. Each photo gets the date it was taken.",
+  pick: "Choose photos",
+  zipNote:
+    "You can drop the ZIP file that Google Photos gives you when you download several photos at once. To paste a copied photo, press Ctrl+V (⌘+V on Mac).",
+  privacyNote:
+    "Your photos are processed in this browser and are never uploaded. This browser stores the photos you load, so they are still here the next time you open this page. To remove them, press the × on a photo, or “Remove all photos” below the list.",
+  gridLabel: "Photos with the date stamp",
+  clearAll: "Remove all photos",
+  clearAsk: "Remove all photos?",
+  clearYes: "Remove",
+  clearNo: "Cancel",
+  viewLabel: "Date stamp position",
+  prev: "Previous",
+  next: "Next",
+  close: "Close",
+  toTopLeft: "Move to the top-left corner",
+  up: "Move up",
+  toTopRight: "Move to the top-right corner",
+  left: "Move left",
+  right: "Move right",
+  toBottomLeft: "Move to the bottom-left corner",
+  down: "Move down",
+  toBottomRight: "Move to the bottom-right corner",
+  useForAll: "Use this position for all photos",
+  resetPos: "Reset position",
+  fmtLabel: "Date format",
+  styleLabel: "Date stamp style",
+  freeLabel: "Date for the stamp",
+  copyDateOnly: "Copy date only",
+
+  styles: { seg: "Segment", dot: "Dot" },
+
+  jpegBroken: "This page could not read the JPEG structure",
+  noteAux: "Extra images, such as the one for HDR display, are not kept.",
+  noteRgb: "The photo is saved as RGB.",
+  note16: "16-bit images are saved as 8-bit.",
+  noteAnim: "Only the first frame of an animation is saved.",
+  animWebp: "Animated WebP is not supported",
+  heic: "HEIC and similar formats are not supported. Export the photo as JPEG, then choose it again",
+  notImage: "Choose a JPEG, PNG, or WebP image",
+  cantLoad: "This page could not load this photo. Save it in another format and try again",
+  tooBig: "The image is too large for this browser to process",
+  cantExport: "This page could not export the image",
+  noWebp: "This browser cannot export WebP. Open this page in Chrome or Firefox",
+  cantShow: "This page could not display the image",
+  zipTooBig:
+    "The photos total more than 4 GB, so they cannot go into one ZIP file. Choose fewer photos",
+  zipBroken: "This page could not read the ZIP file",
+  zipHuge: "The ZIP file is too large. Download the photos in smaller groups",
+  zipMethod: "This compression method is not supported",
+
+  copying: "Copying…",
+  stampCopied:
+    "Copied the date stamp. Press Ctrl+V (⌘+V on Mac) where you want to paste it.",
+  copied: "Copied. Press Ctrl+V (⌘+V on Mac) where you want to paste it.",
+  clipDenied:
+    "The copy failed because this page is not allowed to use the clipboard.",
+  clipFailed: "This browser could not copy the image.",
+  rightClick:
+    " Right-click the photo and choose “Copy image” to copy it at the size shown on screen, which is smaller than the original.",
+  willVanish: "Some photos will be gone after you reload the page.",
+  aligned: (n) => `Moved the date stamp to this position on all ${photos(n)}.`,
+
+  openLabel: (name) => `Open ${name} to move the date stamp`,
+  dateLabel: (name) => `Date for ${name}`,
+  removeLabel: (name) => `Remove ${name}`,
+  copyLabel: (name) => `Copy ${name}`,
+  copyDateLabel: (name) => `Copy only the date stamp of ${name}`,
+  infoLabel: (name) => `Info for ${name}`,
+  noDate: "No capture date recorded",
+  copy: "Copy",
+  info: "Info",
+
+  camera: "Camera",
+  size: "Size",
+  sizeValue: (w, h) => {
+    const mp = (w * h) / 1e6;
+    return `${w} × ${h}${mp >= 0.05 ? ` (about ${mp.toFixed(1)} MP)` : ""}`;
+  },
+  format: "Format",
+  fileSize: "File size",
+  quality: "Quality",
+  qualityValue: (q) => `about ${q} (estimated)`,
+  shotAt: "Taken",
+  shotValue: (dt) =>
+    `${new Date(+dt[1], +dt[2] - 1, +dt[3]).toLocaleDateString("en", { dateStyle: "long" })} ${dt[4]}:${dt[5]}`,
+
+  stop: "Stop",
+  saveAll: (n) => `Save all ${photos(n)}`,
+  save: "Save",
+  loading: "Loading…",
+  loadingN: (n, total) => `Loading… ${n} / ${total}`,
+  heicSkipped: (n) =>
+    n === 1
+      ? "1 HEIC photo could not be loaded. Convert it to JPEG, then drop it again."
+      : `${n} HEIC photos could not be loaded. Convert them to JPEG, then drop them again.`,
+  otherSkipped: (n) =>
+    `Skipped ${n === 1 ? "1 file" : `${n} files`} in a format this tool cannot read, such as video.`,
+  noneFound: "No JPEG, PNG, or WebP photos were found.",
+  noFiles:
+    "This page could not receive the photo files. Save the photos to your computer, then drop them here.",
+  folderFailed:
+    "This page could not read the folder. Select the photos inside it and drop them here.",
+  folderEmpty: "The folder has no photos.",
+  preparing: "Getting ready to save…",
+  stamping: (n, total) => `Adding the date stamp… ${n} / ${total}`,
+  stopping: "Stopping…",
+  exported: (n, size) => `Exported ${photos(n)} (${size}).`,
+  notIncluded: "These photos are not included:",
+  stopped: "Stopped.",
+  saveNoneCopy:
+    "This screen cannot save files. Use “Copy” on a photo, or open this page again in a browser where you are signed in to claude.ai.",
+  saveNone:
+    "This screen cannot save files. Open this page again in a browser where you are signed in to claude.ai.",
+  declined: "Canceled the save.",
+  rateLimited:
+    "Too many saves in a row, so this one was refused. Wait a moment, then save again.",
+  tooLarge: "The file is too large to save. Choose fewer photos.",
+  saveOther:
+    "This screen cannot save files. Open this page in a browser on a computer.",
+  saveFailed: "This page could not save the file",
+
+  fileError: (name, msg) => `${name}: ${msg}.`,
+  sentence: (msg) => `${msg}.`,
+  endRe: /\.$/,
+};
+
+export const messages = { ja, en };
