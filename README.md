@@ -10,11 +10,11 @@ Each tool is a single self-contained HTML file. There is no build step.
 
 <https://tools.nitaking.dev/date-print/>
 
-Burns a film-camera-style date stamp into photos. The interface is in Japanese.
+Adds a film-camera-style date stamp to photos. The interface is in Japanese.
 
-- Supports JPEG, PNG, and WebP. Drop photos, folders, or ZIP files in bulk.
-- Reads the capture date recorded in each photo and uses it as the stamp. The date can be changed per photo.
-- Saves with the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) preserved.
+- Supports JPEG, PNG, and WebP. Drag and drop any number of photos, folders, or ZIP files.
+- Reads the capture date recorded in each photo and uses it as the stamp. You can change the date for each photo.
+- Keeps the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) when saving.
 - Copies the stamped photo, or just the date stamp as a transparent PNG, to the clipboard.
 - Photos are processed in the browser only and are never uploaded.
 
@@ -23,9 +23,9 @@ Burns a film-camera-style date stamp into photos. The interface is in Japanese.
 ```
 site/
   _headers            Response headers (Content-Security-Policy, etc.)
-  _redirects          Redirect from / to /date-print/
+  _redirects          Redirects / to /date-print/
   date-print/
-    index.html        Date Print
+    index.html        The Date Print tool
 wrangler.jsonc        Cloudflare Workers configuration
 ```
 
