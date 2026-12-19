@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日付プリント</title>
-<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
+<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d63a24,#8a2114);--bar:light-dark(#fff,#1d1514);--ink:light-dark(#241412,#fbeeea);--fill:light-dark(#f7efed,#33231f);--onink:light-dark(#fff,#241412)}
@@ -22,6 +22,7 @@ h1{font-size:32px;line-height:1.05;font-weight:900;margin:0}
 .btn:disabled{opacity:.5;cursor:default}
 .white{background:#fff;color:#241412}
 main{flex:1;padding-bottom:24px}
+#clear{margin-top:24px}#clr2 .btn{margin-top:8px}
 #start{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,4vw,56px);align-items:center}
 #start canvas{width:100%;display:block}
 #start h2{font-size:clamp(24px,3.4vw,40px);line-height:1.25;font-weight:900;margin:0 0 12px;text-wrap:balance;word-break:keep-all}
@@ -79,10 +80,11 @@ html:has(#view[open]){overflow:hidden}
       <p>何枚でも、フォルダごとでも大丈夫です。撮影日がすべての写真に入ります。</p>
       <p><button class="btn white" id="pick0" type="button">写真を選ぶ</button></p>
       <p>Googleフォトからまとめてダウンロードしたファイルは、ZIPのままドロップできます。コピーした写真は、Ctrl+V（Macは⌘+V）で貼り付けられます。</p>
-      <p>写真はこのブラウザの中だけで処理し、外部に送信しません。</p>
+      <p>写真はこのブラウザの中だけで処理し、外部に送信しません。読み込んだ写真はこのブラウザに保存され、次に開いた時も表示されます。消すには、写真の「×」か、一覧の下の「すべての写真を外す」を押してください。</p>
     </div>
   </section>
   <section id="grid" aria-label="日付を入れた写真" hidden></section>
+  <div id="clear" hidden><button class="btn white" id="clr" type="button">すべての写真を外す</button><span id="clr2" hidden>すべての写真を外しますか。 <button class="btn white" id="clry" type="button">外す</button> <button class="btn white" id="clrn" type="button">やめる</button></span></div>
 </main>
 <dialog id="view" aria-label="日付の位置">
   <div class="vbar"><button class="btn white" id="vprev" type="button">前へ</button><span id="vno"></span><button class="btn white" id="vnext" type="button">次へ</button><button id="vclose" type="button" aria-label="閉じる">×</button></div>
@@ -518,7 +520,25 @@ function paint(i,c=i.canvas){
   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i.pic,0,0,c.width,c.height);drawStamp(g,c.width,c.height,i.date,fmt,style,i.pos);
 }
 // 位置を変える。右下はnull（初期位置）として持つ
-function setPos(i,p){i.pos=p&&(p.x<1||p.y<1)?{x:p.x,y:p.y}:null;if(i.vis)paint(i);if(i===cur)paint(i,vc)}
+function setPos(i,p){i.pos=p&&(p.x<1||p.y<1)?{x:p.x,y:p.y}:null;if(i.vis)paint(i);if(i===cur)paint(i,vc);keep()}
+
+/* 読み込んだ写真をこのブラウザ（IndexedDB）に残す。filesに元のファイル、stateに並び順・日付・位置を入れる。
+   使えない時や書き込めない時は、残さずに動く */
+const db=new Promise(r=>{try{const q=indexedDB.open('date-print',1);q.onupgradeneeded=()=>{q.result.createObjectStore('files');q.result.createObjectStore('state')};q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch{r(null)}});
+const tx=async(st,f)=>{const d=await db;if(d)return new Promise((ok,ng)=>{try{const t=d.transaction(st,'readwrite');f(t.objectStore(st));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>ng(t.error)}catch(e){ng(e)}})};
+const get=async(st,k)=>{const d=await db;if(d)return new Promise(r=>{try{const q=d.transaction(st).objectStore(st).get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})};
+// 続けて変えた時は、最後の値だけ書く
+let tm=0;function keep(){clearTimeout(tm);tm=setTimeout(()=>tx('state',s=>s.put(items.map(i=>({id:i.id,date:i.date,pos:i.pos})),'list')).catch(()=>{}),300)}
+async function store(list){
+  let full=false;
+  for(const i of list)try{await tx('files',s=>s.put({file:i.file,dir:i.dir},i.id))}catch(e){if(e?.name==='QuotaExceededError')full=true}
+  if(full)say('一部の写真は、再読み込みすると消えます。');
+}
+async function restore(){
+  const out=[];
+  for(const k of await get('state','list')||[]){const f=await get('files',k.id);if(f?.file)out.push({name:f.file.name,dir:f.dir,open:async()=>f.file,keep:k})}
+  if(out.length)add(out);
+}
 
 /* 1枚表示。日付の位置はここで動かす。
    刻みは短い辺の2%で、右下からの距離で数える。左端・上端は刻みに関係なく端で止まる */
@@ -571,8 +591,8 @@ function tile(i){
   i.btn=el('button',{type:'button',className:'open'});i.btn.setAttribute('aria-label',`${name}を開いて日付の位置を変える`);i.btn.append(i.canvas);i.btn.onclick=()=>view(i);
   const t=el('input',{type:'date',value:i.date.slice(0,10),max:'9999-12-31'}),x=el('button',{type:'button',textContent:'×'});
   t.setAttribute('aria-label',`${name}の日付`);x.setAttribute('aria-label',`${name}を外す`);
-  t.onchange=()=>{if(t.value)i.date=t.value+i.date.slice(10);else t.value=i.date.slice(0,10);show()};
-  x.onclick=()=>{if(busy)return;items=items.filter(o=>o!==i);io.unobserve(i.tile);i.tile.remove();say('');show()};
+  t.onchange=()=>{if(t.value)i.date=t.value+i.date.slice(10);else t.value=i.date.slice(0,10);show();keep()};
+  x.onclick=()=>{if(busy)return;items=items.filter(o=>o!==i);io.unobserve(i.tile);i.tile.remove();say('');show();tx('files',s=>s.delete(i.id)).catch(()=>{});keep()};
   d.append(t);if(!i.known)d.append(el('small',{textContent:'撮影日の記録なし'}));
   if(canCopy){
     const c=el('button',{type:'button',className:'copy',textContent:'コピー'});c.setAttribute('aria-label',`${name}をコピー`);d.append(c);
@@ -598,7 +618,7 @@ function tile(i){
 }
 function show(){
   const n=items.length;
-  $('start').hidden=n>0;$('grid').hidden=!n;$('pick').hidden=!n;$('grid').classList.toggle('solo',n===1);if(n===1)$('grid').style.setProperty('--ar',items[0].w/items[0].h);
+  $('start').hidden=n>0;$('grid').hidden=!n;$('pick').hidden=!n;$('clear').hidden=!n;if(!n)$('clr').hidden=!($('clr2').hidden=true);$('grid').classList.toggle('solo',n===1);if(n===1)$('grid').style.setProperty('--ar',items[0].w/items[0].h);
   $('foot').hidden=!n&&!canCopy&&!$('msg').textContent;$('fmt').hidden=$('style').hidden=!n&&!canCopy;$('save').hidden=!n;
   $('pick').disabled=$('pick0').disabled=!!busy;
   $('save').textContent=busy==='save'?'中止する':n>1?`${n}枚をまとめて保存`:'保存する';
@@ -616,7 +636,7 @@ async function add(list){
     try{todo.push(...await readZip(await f.open()))}catch(e){bad.push(`${f.name}：${e.message}。`)}
   }
   const ok=todo.filter(f=>/\.(hei[cf])$/i.test(f.name)?(heic++,false):/\.(jpe?g|png|webp)$/i.test(f.name)||(other++,false));
-  ok.sort((a,b)=>(a.dir+a.name).localeCompare(b.dir+b.name,'ja',{numeric:true}));
+  if(!ok[0]?.keep)ok.sort((a,b)=>(a.dir+a.name).localeCompare(b.dir+b.name,'ja',{numeric:true}));
   for(const f of ok){
     say(`読み込んでいます ${++n} / ${ok.length}枚`);
     try{
@@ -626,7 +646,8 @@ async function add(list){
       // 画面用の縮小画像。枚数が少ない時は大きく表示するので、大きめに持つ
       const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,(items.length+ok.length>4?720:1600)/Math.max(w,h)),pic=document.createElement('canvas'),pg=pic.getContext('2d');
       pic.width=Math.max(1,w*k);pic.height=Math.max(1,h*k);pg.imageSmoothingQuality='high';pg.drawImage(img,0,0,pic.width,pic.height);
-      const it={file,dir:f.dir,w,h,pic,known,meta:{exif:im.exif,mime:im.mime,est:im.est},date:known?`${e[1]}-${e[2]}-${e[3]}T${e[4]}:${e[5]}`:local(file.lastModified)};
+      const it={id:f.keep?.id||`${Date.now()}-${Math.random()}`,pos:f.keep?.pos||null,file,dir:f.dir,w,h,pic,known,meta:{exif:im.exif,mime:im.mime,est:im.est},date:known?`${e[1]}-${e[2]}-${e[3]}T${e[4]}:${e[5]}`:local(file.lastModified)};
+      if(f.keep)it.date=f.keep.date;
       tile(it);items.push(it);$('grid').append(it.tile);$('grid').hidden=false;$('start').hidden=true;io.observe(it.tile);
     }catch(e){bad.push(`${f.name}：${e.message}。`)}
   }
@@ -634,6 +655,8 @@ async function add(list){
   if(other)bad.push(`動画など、対応していないファイル${other}件は除きました。`);
   if(!ok.length&&!bad.length)bad.push('JPEG・PNG・WebPの写真が見つかりませんでした。');
   busy='';say(bad.join('\n'));show();
+  const fresh=items.filter(i=>!i.kept);fresh.forEach(i=>i.kept=true);
+  if(!list[0]?.keep)store(fresh);keep();
 }
 const wrap=fs=>[...fs].map(f=>({name:f.name,dir:'',open:async()=>f}));
 async function dropped(dt){
@@ -707,8 +730,17 @@ addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.rem
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');dropped(e.dataTransfer)});
 addEventListener('paste',e=>{const f=e.clipboardData?.files;if(f?.length){e.preventDefault();add(wrap(f))}});
 const ro=new ResizeObserver(redraw);ro.observe(document.body);
+$('clr').onclick=()=>{$('clr').hidden=true;$('clr2').hidden=false;$('clrn').focus()};
+$('clrn').onclick=()=>{$('clr2').hidden=true;$('clr').hidden=false;$('clr').focus()};
+$('clry').onclick=()=>{
+  if(busy)return;
+  for(const i of items)io.unobserve(i.tile);
+  items=[];last=null;$('grid').replaceChildren();say('');show();$('pick0').focus();
+  clearTimeout(tm);tx('files',s=>s.clear()).catch(()=>{});tx('state',s=>s.clear()).catch(()=>{});
+};
 show();
 ask();
+restore();
 }
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0894c1ec73fd4f49ab2e1100061dc9e0"}'></script>
