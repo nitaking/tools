@@ -1,0 +1,46 @@
+# Date Print (日付プリント)
+
+Date Print adds a film-camera-style date stamp to photos. It runs in the browser.
+
+- English: <https://tools.nitaking.dev/date-print/en/>
+- Japanese: <https://tools.nitaking.dev/date-print/>
+
+## What it does
+
+- Reads the capture date recorded in each photo and uses it as the stamp. You can change the date for each photo.
+- Stamps any number of photos at once. You can drop photos, folders, or ZIP files.
+- Offers three date formats and two stamp styles, segment and dot.
+- Keeps the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) when saving.
+- Moves the date stamp for each photo. You can apply the same position to all photos.
+- Copies the stamped photo, or only the date stamp as a transparent PNG, to the clipboard.
+- Keeps the loaded photos, dates, and stamp positions after a reload.
+- Shows the camera model, image size, format, file size, and quality of each photo.
+
+The Japanese page writes the date as year, month, day. The English page follows the order of the browser's region, such as month, day, year in the United States.
+
+## How to use it
+
+1. Open the page and drop your photos on it. You can also press "Choose photos", or paste a copied photo with Ctrl+V (⌘+V on Mac).
+2. Check the date under each photo, and change it if you need to.
+3. Choose the date format and the stamp style in the bar at the bottom.
+4. To move a date stamp, open the photo. Move the stamp in fixed steps with the arrow buttons or the arrow keys, or send it to a corner. "Use this position for all photos" applies the position to every photo.
+5. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
+
+## Supported formats
+
+| Input | Notes |
+|---|---|
+| JPEG, PNG, WebP | Saved in the same format |
+| Folders | Every JPEG, PNG, and WebP photo inside is loaded |
+| ZIP files | For example, the ZIP file that Google Photos gives you when you download several photos at once |
+
+- HEIC is not supported. Export the photo as JPEG first.
+- Animated WebP is not supported. Only the first frame of an animated PNG is saved.
+- A PNG with 16 bits per color is saved with 8 bits per color.
+- Date Print cannot save a ZIP file when the photos total more than 4 GB.
+
+## Privacy
+
+- Date Print processes your photos in the browser and never uploads them.
+- The browser stores the loaded photos, dates, and stamp positions in IndexedDB. To remove them, press the × on a photo, or "Remove all photos" below the list.
+- The site counts page views with Cloudflare Web Analytics, which uses no cookies.
