@@ -360,6 +360,11 @@
         text-align: center;
         font-variant-numeric: tabular-nums;
       }
+      #vturn {
+        padding-inline: 14px;
+        background: rgb(255 255 255/0.2);
+        font-weight: 700;
+      }
       #vclose {
         background: none;
         font-size: 28px;
@@ -391,6 +396,7 @@
         gap: 16px;
       }
       #pad {
+        flex: none;
         display: grid;
         grid-template-columns: repeat(3, 48px);
         grid-auto-rows: 48px;
@@ -423,6 +429,14 @@
         #grid:not(.solo) {
           grid-template-columns: 1fr 1fr;
           gap: 12px 10px;
+        }
+        #vturn {
+          padding-inline: 0;
+          font-size: 24px;
+          line-height: 1;
+        }
+        #vturn span {
+          display: none;
         }
         .tile div {
           gap: 2px;
@@ -503,6 +517,8 @@
       <div class="vbar">
         <button class="btn white" id="vprev" type="button">{{prev}}</button
         ><span id="vno"></span
+        ><button id="vturn" type="button" aria-label="{{turnRight}}">
+          ↻<span> {{turnRight}}</span></button
         ><button class="btn white" id="vnext" type="button">{{next}}</button
         ><button id="vclose" type="button" aria-label="{{close}}">×</button>
       </div>

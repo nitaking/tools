@@ -1,19 +1,25 @@
 import { EDGE, PAD, SIZE, drawStamp, textW, type Pos } from "./draw";
 import { StampError } from "./errors";
-import { decode, openImage, orientation } from "./image";
+import { decode, openImage, orientation, rotation } from "./image";
 
-// 元の形式・画素数・メタ情報のまま、日付を入れたファイルを作る
+// 元の形式・画素数・メタ情報のまま、日付を入れたファイルを作る。
+// turn は右へ90度ずつ回す回数（0〜3）。EXIF の向きは書き換えず、画素の並びを変えて回す
 export async function stampFile(
   file: Blob,
   text: string,
   style: string,
   pos?: Pos | null,
+  turn = 0,
 ): Promise<Blob> {
   const im = await openImage(file),
     bmp = await decode(file, im);
-  const w = bmp.width,
-    h = bmp.height,
-    o = im.exif.orient ?? 0,
+  const o = im.exif.orient ?? 0,
+    t = o >= 5 && o <= 8,
+    vw = t ? bmp.height : bmp.width,
+    vh = t ? bmp.width : bmp.height,
+    odd = turn % 2 === 1,
+    w = odd ? bmp.height : bmp.width,
+    h = odd ? bmp.width : bmp.height,
     c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -23,17 +29,16 @@ export async function stampFile(
   if (!g.getImageData(w - 1, h - 1, 1, 1).data[3])
     throw new StampError("tooBig");
   g.clearRect(w - 1, h - 1, 1, 1);
+  const back = orientation(o, w, h).inverse();
+  g.setTransform(
+    back
+      .multiply(rotation(turn, vw, vh))
+      .multiply(orientation(o, bmp.width, bmp.height)),
+  );
   g.drawImage(bmp, 0, 0);
   bmp.close();
-  g.setTransform(orientation(o, w, h).inverse());
-  drawStamp(
-    g,
-    o >= 5 && o <= 8 ? h : w,
-    o >= 5 && o <= 8 ? w : h,
-    text,
-    style,
-    pos,
-  );
+  g.setTransform(back);
+  drawStamp(g, odd ? vh : vw, odd ? vw : vh, text, style, pos);
   const raw = await new Promise<Blob | null>((r) =>
     c.toBlob(r, im.mime, im.quality),
   );
@@ -53,19 +58,25 @@ export async function stampPng(
   text: string,
   style: string,
   pos?: Pos | null,
+  turn = 0,
 ): Promise<Blob> {
   const im = await openImage(file),
     bmp = await decode(file, im);
   const o = im.exif.orient ?? 0,
     t = o >= 5 && o <= 8,
-    w = t ? bmp.height : bmp.width,
-    h = t ? bmp.width : bmp.height,
+    vw = t ? bmp.height : bmp.width,
+    vh = t ? bmp.width : bmp.height,
+    odd = turn % 2 === 1,
+    w = odd ? vh : vw,
+    h = odd ? vw : vh,
     c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");
   if (!g) throw new StampError("tooBig");
-  g.setTransform(orientation(o, bmp.width, bmp.height));
+  g.setTransform(
+    rotation(turn, vw, vh).multiply(orientation(o, bmp.width, bmp.height)),
+  );
   g.drawImage(bmp, 0, 0);
   bmp.close();
   g.resetTransform();

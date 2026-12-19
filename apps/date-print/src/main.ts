@@ -8,6 +8,7 @@ import {
   formatDate as formatText,
   normalizeStyle,
   openImage as openRaw,
+  rotation,
   stampFile as stampFileText,
   stampOnly as stampOnlyText,
   stampPng as stampPngText,
@@ -31,10 +32,10 @@ const FMT = FORMATS;
 const ORDER = LANG !== "en" ? "ymd" : dateOrder(navigator.language);
 const formatDate = (v, f) => formatText(v, f, ORDER);
 const openImage = (file) => localize(openRaw(file));
-const stampFile = (file, date, fmt, style, pos) =>
-  localize(stampFileText(file, formatDate(date, fmt), style, pos));
-const stampPng = (file, date, fmt, style, pos) =>
-  localize(stampPngText(file, formatDate(date, fmt), style, pos));
+const stampFile = (file, date, fmt, style, pos, turn) =>
+  localize(stampFileText(file, formatDate(date, fmt), style, pos, turn));
+const stampPng = (file, date, fmt, style, pos, turn) =>
+  localize(stampPngText(file, formatDate(date, fmt), style, pos, turn));
 const stampOnly = (date, fmt, style) =>
   stampOnlyText(formatDate(date, fmt), style);
 const drawStamp = (g, w, h, date, fmt, style, pos) =>
@@ -337,8 +338,22 @@ async function walk(e, out) {
     if (i === cur) paint(i, vc);
     keep();
   }
+  // 写真を右へ90度ずつ n 回まわす。画面用の縮小画像も回しておく
+  function rotate(i, n) {
+    const { pic } = i,
+      odd = n % 2 === 1,
+      c = document.createElement("canvas");
+    c.width = odd ? pic.height : pic.width;
+    c.height = odd ? pic.width : pic.height;
+    const g = c.getContext("2d");
+    g.setTransform(rotation(n, pic.width, pic.height));
+    g.drawImage(pic, 0, 0);
+    i.pic = c;
+    i.turn = (i.turn + n) % 4;
+    if (odd) [i.w, i.h] = [i.h, i.w];
+  }
 
-  /* 読み込んだ写真をこのブラウザ（IndexedDB）に残す。filesに元のファイル、stateに並び順・日付・位置を入れる。
+  /* 読み込んだ写真をこのブラウザ（IndexedDB）に残す。filesに元のファイル、stateに並び順・日付・位置・回転を入れる。
    使えない時や書き込めない時は、残さずに動く */
   const db = new Promise((r) => {
     try {
@@ -388,7 +403,12 @@ async function walk(e, out) {
       () =>
         tx("state", (s) =>
           s.put(
-            items.map((i) => ({ id: i.id, date: i.date, pos: i.pos })),
+            items.map((i) => ({
+              id: i.id,
+              date: i.date,
+              pos: i.pos,
+              turn: i.turn,
+            })),
             "list",
           ),
         ).catch(() => {}),
@@ -508,6 +528,16 @@ async function walk(e, out) {
   $("vnext").onclick = () => {
     const n = items.indexOf(cur);
     if (n < items.length - 1) view(items[n + 1]);
+  };
+  $("vturn").onclick = () => {
+    const i = cur;
+    drag = null;
+    rotate(i, 1);
+    i.canvas.style.aspectRatio = `${i.w}/${i.h}`;
+    i.sizeText.textContent = MSG.sizeValue(i.w, i.h);
+    show();
+    fit();
+    keep();
   };
   $("vreset").onclick = () => setPos(cur, null);
   $("vall").onclick = () => {
@@ -648,6 +678,7 @@ async function walk(e, out) {
                 fmt,
                 style,
                 i.pos,
+                i.turn,
               ).catch((e) => {
                 err = e;
                 throw e;
@@ -712,11 +743,11 @@ async function walk(e, out) {
       dl = el("dl", { hidden: true });
     b.setAttribute("aria-label", MSG.infoLabel(name));
     b.setAttribute("aria-expanded", "false");
-    for (const [k, v] of rows)
-      dl.append(
-        el("dt", { textContent: k }),
-        el("dd", { textContent: v }),
-      );
+    for (const [k, v] of rows) {
+      const dd = el("dd", { textContent: v });
+      if (k === MSG.size) i.sizeText = dd;
+      dl.append(el("dt", { textContent: k }), dd);
+    }
     b.onclick = () => {
       dl.hidden = !dl.hidden;
       b.setAttribute("aria-expanded", String(!dl.hidden));
@@ -822,6 +853,7 @@ async function walk(e, out) {
         const it = {
           id: f.keep?.id || `${Date.now()}-${Math.random()}`,
           pos: f.keep?.pos || null,
+          turn: 0,
           file,
           dir: f.dir,
           w,
@@ -834,6 +866,7 @@ async function walk(e, out) {
             : local(file.lastModified),
         };
         if (f.keep) it.date = f.keep.date;
+        if (f.keep?.turn) rotate(it, f.keep.turn);
         tile(it);
         items.push(it);
         $("grid").append(it.tile);
@@ -937,7 +970,14 @@ async function walk(e, out) {
       if (stop) return null;
       say(MSG.stamping(++n, set.length));
       try {
-        const blob = await stampFile(i.file, i.date, fmt, style, i.pos),
+        const blob = await stampFile(
+            i.file,
+            i.date,
+            fmt,
+            style,
+            i.pos,
+            i.turn,
+          ),
           base = i.dir + i.file.name;
         let name = base;
         for (let k = 2; used.has(name.toLowerCase()); k++)
@@ -984,7 +1024,9 @@ async function walk(e, out) {
           fmt,
           style,
           ...items.map(
-            (i) => i.date + (i.pos ? ` ${i.pos.x} ${i.pos.y}` : ""),
+            (i) =>
+              `${i.date} ${i.turn}` +
+              (i.pos ? ` ${i.pos.x} ${i.pos.y}` : ""),
           ),
         ].join(),
         same =

@@ -7,7 +7,7 @@ export {
   type DateFormat,
   type DateOrder,
 } from "./format";
-export { openImage, type Exif, type OpenedImage } from "./image";
+export { openImage, rotation, type Exif, type OpenedImage } from "./image";
 export {
   STYLES,
   drawStamp,

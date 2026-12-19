@@ -388,6 +388,10 @@ export const orientation = (o: number, w: number, h: number) =>
     } as Record<number, number[]>)[o] || [1, 0, 0, 1, 0, 0],
   );
 
+// 見た目の向きの w×h の写真を、右へ90度ずつ turn 回まわす変換行列
+export const rotation = (turn: number, w: number, h: number) =>
+  orientation([1, 6, 3, 8][turn], w, h);
+
 // メタ情報を外したデータを読めない時は、元のファイルをそのまま読む（色はブラウザの変換を通ることがある）。
 // ブラウザが向きを適用していたら、記録された画素の並びに戻す
 export async function decode(
