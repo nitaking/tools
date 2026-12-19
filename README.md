@@ -46,3 +46,9 @@ npx wrangler deploy
 ## Analytics
 
 Page views are measured with Cloudflare Web Analytics. No cookies are used.
+
+## License
+
+Copyright (C) 2026 nitaking
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE).
