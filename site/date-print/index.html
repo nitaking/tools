@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日付プリント</title>
-<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
+<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。日付の位置は写真ごとにドラッグで動かせる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d63a24,#8a2114);--bar:light-dark(#fff,#1d1514);--ink:light-dark(#241412,#fbeeea);--fill:light-dark(#f7efed,#33231f);--onink:light-dark(#fff,#241412)}
@@ -28,12 +28,15 @@ main{flex:1;padding-bottom:24px}
 #start p{margin:0 0 16px;max-width:30em}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px 14px;align-items:end}
 #grid.solo{grid-template-columns:minmax(0,min(720px,max(230px,calc((100vh - 240px)*var(--ar,1)))));justify-content:center}
+.tile{position:relative}
 .tile canvas{width:100%;display:block}
 .tile div{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:48px}
 .tile input{flex:1;min-height:44px;border:0;background:none;padding:0;color-scheme:dark;font-variant-numeric:tabular-nums}
 .tile small{font-size:13px;line-height:1.3;order:3;flex-basis:100%;padding-bottom:6px}
 .tile button{width:44px;height:44px;flex:none;border:0;background:none;font-size:22px;line-height:1;cursor:pointer}
 .tile .copy{width:auto;min-width:44px;padding:0 8px;font-size:14px;font-weight:700}
+.tile .grip{position:absolute;width:auto;height:auto;padding:0;touch-action:none;cursor:grab}
+.tile .all{flex:0 1 auto;min-height:44px;height:auto;line-height:1.3}
 .tile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0 0 10px;font-size:13px;line-height:1.5}
 .tile dt{opacity:.75}.tile dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 footer{position:sticky;bottom:0;background:var(--bar);color:var(--ink);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -206,7 +209,7 @@ async function decode(file,im){
   return r;
 }
 
-async function stampFile(file,date,fmt,style){
+async function stampFile(file,date,fmt,style,pos){
   const im=await openImage(file),bmp=await decode(file,im);
   const w=bmp.width,h=bmp.height,o=im.exif.orient,c=document.createElement('canvas');
   c.width=w;c.height=h;
@@ -216,7 +219,7 @@ async function stampFile(file,date,fmt,style){
   if(!g.getImageData(w-1,h-1,1,1).data[3])throw Error('画像が大きすぎて、このブラウザでは処理できません');
   g.clearRect(w-1,h-1,1,1);g.drawImage(bmp,0,0);bmp.close();
   g.setTransform(orientation(o,w,h).inverse());
-  drawStamp(g,o>=5&&o<=8?h:w,o>=5&&o<=8?w:h,date,fmt,style);
+  drawStamp(g,o>=5&&o<=8?h:w,o>=5&&o<=8?w:h,date,fmt,style,pos);
   const raw=await new Promise(r=>c.toBlob(r,im.mime,im.quality));
   c.width=c.height=0;
   if(!raw)throw Error('画像を書き出せませんでした');
@@ -225,14 +228,14 @@ async function stampFile(file,date,fmt,style){
 }
 
 // コピー用。見た目の向きに直して日付を入れ、PNGにする（クリップボードはPNGだけを受け付け、メタ情報は入らない）
-async function stampPng(file,date,fmt,style){
+async function stampPng(file,date,fmt,style,pos){
   const im=await openImage(file),bmp=await decode(file,im);
   const o=im.exif.orient,t=o>=5&&o<=8,w=t?bmp.height:bmp.width,h=t?bmp.width:bmp.height,c=document.createElement('canvas');
   c.width=w;c.height=h;
   const g=c.getContext('2d');
   if(!g)throw Error('画像が大きすぎて、このブラウザでは処理できません');
   g.setTransform(orientation(o,bmp.width,bmp.height));g.drawImage(bmp,0,0);bmp.close();g.resetTransform();
-  drawStamp(g,w,h,date,fmt,style);
+  drawStamp(g,w,h,date,fmt,style,pos);
   const png=await new Promise(r=>c.toBlob(r,'image/png'));
   c.width=c.height=0;
   if(!png)throw Error('画像が大きすぎて、このブラウザでは処理できません');
@@ -357,12 +360,18 @@ function stampLayers(s,st,R,real,light){
   g.putImageData(im,0,0);lit.getContext('2d').putImageData(out,0,0);
   return {base,lit,W,H};
 }
-function drawStamp(g,w,h,date,fmt,style){
+// 日付の位置と大きさ。posは見た目の向きでの位置（x・yとも0〜1。余白を除いた動ける範囲の割合で、1,1が右下）
+function stampRect(w,h,s,st,pos){
+  const short=Math.min(w,h),m=short*EDGE,tw=textW(s,st),px=Math.min(short*SIZE,(w-m*2)/(tw+.1));
+  const fx=w-m*2-tw*px,fy=h-m*2-px;
+  return {m,tw,px,fx,fy,x:w-m-tw*px-(1-(pos?.x??1))*fx,y:h-m-px-(1-(pos?.y??1))*fy};
+}
+function drawStamp(g,w,h,date,fmt,style,pos){
   const s=formatDate(date,fmt);if(!s)return;
   const st=KIND[style]?style:STYLES[0][0];
-  const short=Math.min(w,h),m=short*EDGE,tw=textW(s,st),px=Math.min(short*SIZE,(w-m*2)/(tw+.1));
+  const {tw,px,x,y}=stampRect(w,h,s,st,pos);
   if(px<=0)return;
-  const x=w-m-tw*px,y=h-m-px,T=g.getTransform(),scale=Math.hypot(T.a,T.b);
+  const T=g.getTransform(),scale=Math.hypot(T.a,T.b);
   // 作業用キャンバスの字の高さは40〜140画素。小さい表示には縮め、大きい写真には拡大して重ねる（実物も写真よりぼけている）
   const real=px*scale,R=Math.max(40,Math.min(140,Math.round(real))),k=px/R,ox=x-PAD*px,oy=y-PAD*px;
   // 日付が乗る範囲の写真を作業用キャンバスと同じ大きさに写し取り、明るさを調べる（向きの変換が掛かっていても同じ範囲になる）
@@ -479,8 +488,16 @@ const demo={pic:sample(),w:1500,h:1000,date:local(Date.now()),canvas:$('demo')};
 function paint(i){
   const c=i.canvas,w=Math.min(i.pic.width,Math.round((c.clientWidth||300)*Math.min(2,devicePixelRatio||1)));
   c.width=w;c.height=Math.max(1,Math.round(w*i.h/i.w));
-  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i.pic,0,0,c.width,c.height);drawStamp(g,c.width,c.height,i.date,fmt,style);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i.pic,0,0,c.width,c.height);drawStamp(g,c.width,c.height,i.date,fmt,style,i.pos);
+  if(!i.grip)return;
+  // 日付をつかむ範囲。日付の周りを少し広げる
+  const s=formatDate(i.date,fmt),r=s&&stampRect(c.width,c.height,s,KIND[style]?style:STYLES[0][0],i.pos),k=c.clientWidth/c.width,e=10;
+  i.grip.hidden=!s;
+  if(s)Object.assign(i.grip.style,{left:`${r.x*k-e}px`,top:`${r.y*k-e}px`,width:`${r.tw*r.px*k+e*2}px`,height:`${r.px*k+e*2}px`});
 }
+// 位置を変える。右下はnull（初期位置）として持つ
+function setPos(i,p){i.pos=p&&(p.x<1||p.y<1)?{x:p.x,y:p.y}:null;marks(i);if(i.vis)paint(i)}
+function marks(i){i.reset.hidden=!i.pos;i.all.hidden=!i.pos||items.length<2}
 // 見えている写真だけ描く
 const io=new IntersectionObserver(es=>{for(const e of es){const i=e.target.item;i.vis=e.isIntersecting;if(i.vis)paint(i)}},{rootMargin:'300px'});
 let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(items.length)items.filter(i=>i.vis).forEach(paint);else paint(demo)})};
@@ -499,7 +516,7 @@ function tile(i){
     c.onclick=()=>{
       if(busy)return;
       let err,p;say('コピーしています');
-      try{p=navigator.clipboard.write([new ClipboardItem({'image/png':stampPng(i.file,i.date,fmt,style).catch(e=>{err=e;throw e})})])}catch(e){p=Promise.reject(e)}
+      try{p=navigator.clipboard.write([new ClipboardItem({'image/png':stampPng(i.file,i.date,fmt,style,i.pos).catch(e=>{err=e;throw e})})])}catch(e){p=Promise.reject(e)}
       p.then(()=>say('コピーしました。貼り付け先でCtrl+V（Macは⌘+V）を押してください。'),e=>say(err?`${err.message}。`:(e?.name==='NotAllowedError'?'クリップボードの使用が許可されていないため、コピーできませんでした。':'このブラウザではコピーできませんでした。')+'写真を右クリックして「画像をコピー」を選ぶと、画面に表示中の大きさ（元より小さい画像）でコピーできます。'));
     };
     const s=el('button',{type:'button',className:'copy',textContent:'日付だけコピー'});s.setAttribute('aria-label',`${name}の日付だけコピー`);d.append(s);
@@ -513,7 +530,37 @@ function tile(i){
   b.setAttribute('aria-label',`${name}の情報`);b.setAttribute('aria-expanded','false');
   for(const [k,v] of rows)dl.append(el('dt',{textContent:k}),el('dd',{textContent:v}));
   b.onclick=()=>{dl.hidden=!dl.hidden;b.setAttribute('aria-expanded',String(!dl.hidden))};
-  d.append(b,x);i.tile.append(i.canvas,d,dl);
+  // 日付の位置。日付をドラッグするか、プレビューの四隅を押して動かす
+  const gp=i.grip=el('button',{type:'button',className:'grip'});gp.setAttribute('aria-label',`${name}の日付の位置（矢印キーで隅に移す）`);
+  let drag=null;
+  gp.onpointerdown=e=>{if(e.button)return;gp.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:false,p:i.pos}};
+  gp.onpointermove=e=>{
+    if(!drag)return;
+    const c=i.canvas,k=c.width/c.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+    if(!drag.moved&&Math.hypot(dx,dy)<4*k)return;
+    drag.moved=true;
+    const s=formatDate(i.date,fmt),r=s&&stampRect(c.width,c.height,s,KIND[style]?style:STYLES[0][0],drag.p);if(!s)return;
+    let x=Math.min(1,Math.max(0,(r.x+dx-r.m)/r.fx)),y=Math.min(1,Math.max(0,(r.y+dy-r.m)/r.fy));
+    // 隅に近ければ隅に吸い付く
+    const T=24*k,nx=x*r.fx<T?0:(1-x)*r.fx<T?1:-1,ny=y*r.fy<T?0:(1-y)*r.fy<T?1:-1;
+    if(nx>=0&&ny>=0){x=nx;y=ny}
+    i.pos={x,y};cancelAnimationFrame(i.raf);i.raf=requestAnimationFrame(()=>paint(i));
+  };
+  gp.onpointerup=gp.onpointercancel=()=>{if(drag?.moved)setPos(i,i.pos);drag=null};
+  gp.onkeydown=e=>{
+    const v={ArrowLeft:['x',0],ArrowRight:['x',1],ArrowUp:['y',0],ArrowDown:['y',1]}[e.key];if(!v)return;
+    e.preventDefault();setPos(i,{x:1,y:1,...i.pos,[v[0]]:v[1]});
+  };
+  i.canvas.onclick=e=>{
+    const b=i.canvas.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;
+    const x=fx<1/3?0:fx>2/3?1:-1,y=fy<1/3?0:fy>2/3?1:-1;
+    if(x>=0&&y>=0)setPos(i,{x,y});
+  };
+  i.reset=el('button',{type:'button',className:'copy',textContent:'位置を戻す',hidden:true});i.reset.setAttribute('aria-label',`${name}の日付を右下に戻す`);
+  i.reset.onclick=()=>setPos(i,null);
+  i.all=el('button',{type:'button',className:'copy all',textContent:'全部の写真にこの位置を使う',hidden:true});
+  i.all.onclick=()=>{for(const o of items)if(o!==i)setPos(o,i.pos);say(`${items.length}枚の日付をこの位置にそろえました。`)};
+  d.append(b,x,i.reset,i.all);i.tile.append(i.canvas,gp,d,dl);
 }
 function show(){
   const n=items.length;
@@ -524,6 +571,7 @@ function show(){
   $('save').disabled=busy!=='save'&&!!busy;
   for(const v of FMT){$('fmt-'+v).checked=v===fmt;$('fmt-'+v).nextSibling.textContent=formatDate((items[0]||demo).date,v)}
   for(const [v] of STYLES)$('style-'+v).checked=v===style;
+  items.forEach(marks);
   redraw();
 }
 async function add(list){
@@ -585,7 +633,7 @@ async function make(){
     if(stop)return null;
     say(`日付を入れています ${++n} / ${set.length}枚`);
     try{
-      const blob=await stampFile(i.file,i.date,fmt,style),base=i.dir+i.file.name;let name=base;
+      const blob=await stampFile(i.file,i.date,fmt,style,i.pos),base=i.dir+i.file.name;let name=base;
       for(let k=2;used.has(name.toLowerCase());k++)name=base.replace(/(\.[^.]+)$/,`-${k}$1`);
       used.add(name.toLowerCase());out.push({name,blob,time:i.file.lastModified});
     }catch(e){bad.push(`${i.file.name}：${e.message}。`)}
@@ -602,7 +650,7 @@ $('save').onclick=async()=>{
   try{
     await ready();
     // 保存を取り消した後に同じ内容で押した時は、作り直さない
-    const key=[fmt,style,...items.map(i=>i.date)].join(),same=last&&last.key===key&&last.set.length===items.length&&last.set.every((x,n)=>x===items[n]);
+    const key=[fmt,style,...items.map(i=>i.date+(i.pos?` ${i.pos.x} ${i.pos.y}`:''))].join(),same=last&&last.key===key&&last.set.length===items.length&&last.set.every((x,n)=>x===items[n]);
     if(!same){last=null;const set=[...items],r=await make();if(r)last={...r,key,set}}
     if(last&&!stop){
       await deliver(last.name,last.blob);
