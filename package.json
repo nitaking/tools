@@ -2,14 +2,10 @@
   "name": "tools",
   "private": true,
   "license": "AGPL-3.0-only",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "build": "rm -rf dist && cp -R public dist && npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "deploy": "npm run build && wrangler deploy"
+    "build": "rm -rf dist && cp -R public dist && pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "deploy": "pnpm run build && wrangler deploy"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

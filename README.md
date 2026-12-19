@@ -2,7 +2,7 @@
 
 A collection of small tools that run entirely in the browser, published at <https://tools.nitaking.dev/>.
 
-The repository is an npm workspaces monorepo. Each tool is an app under `apps/`, written in TypeScript and bundled with esbuild.
+The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, written in TypeScript and bundled with esbuild.
 
 ## Tools
 
@@ -38,9 +38,12 @@ Code shared between tools goes in `packages/`.
 
 ## Build
 
+Node.js and pnpm versions are pinned in `mise.toml`.
+
 ```sh
-npm install
-npm run build
+mise install
+pnpm install
+pnpm run build
 ```
 
 The build copies `public/` into `dist/` and writes each tool to `dist/<tool name>/`.
@@ -48,8 +51,8 @@ The build copies `public/` into `dist/` and writes each tool to `dist/<tool name
 ## Run locally
 
 ```sh
-npm run build
-npx wrangler dev
+pnpm run build
+pnpm exec wrangler dev
 ```
 
 ## Deploy
@@ -57,7 +60,7 @@ npx wrangler dev
 The site is served as static assets on Cloudflare Workers.
 
 ```sh
-npm run deploy
+pnpm run deploy
 ```
 
 ## Analytics
