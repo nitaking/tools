@@ -7,7 +7,7 @@ const ja = {
   description:
     "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。",
   search:
-    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメント・ドット・細セグメントの3種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
   path: "/date-print/",
   otherPath: "/date-print/en/",
   otherLang: "en",
@@ -48,7 +48,7 @@ const ja = {
   freeLabel: "スタンプにする日付",
   copyDateOnly: "日付だけコピー",
 
-  styles: { seg: "セグメント", dot: "ドット" },
+  styles: { seg: "セグメント", dot: "ドット", thin: "細セグメント" },
 
   jpegBroken: "JPEGの構造を読み取れませんでした",
   noteAux: "HDR表示用などの補助画像は引き継げません。",
@@ -152,7 +152,7 @@ const en: typeof ja = {
   description:
     "Add a film-camera-style date stamp to your photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all.",
   search:
-    "A tool that adds a film-camera-style date stamp to photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all. You can paste a copied photo, and copy a stamped photo to the clipboard. You can also copy only the date stamp as an image with a transparent background, and paste it into a tool such as Canva. The date comes in two styles, segment and dot. The tool keeps the pixel dimensions and the metadata, such as EXIF. The browser stores the photos you load, so they remain after a reload. Open a photo to move its date stamp in fixed steps with the arrow buttons, or to a corner in one step. Each photo shows its camera model, image size, and quality. Photos are laid out on a red screen. date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+    "A tool that adds a film-camera-style date stamp to photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all. You can paste a copied photo, and copy a stamped photo to the clipboard. You can also copy only the date stamp as an image with a transparent background, and paste it into a tool such as Canva. The date comes in three styles: segment, dot, and thin segment. The tool keeps the pixel dimensions and the metadata, such as EXIF. The browser stores the photos you load, so they remain after a reload. Open a photo to move its date stamp in fixed steps with the arrow buttons, or to a corner in one step. Each photo shows its camera model, image size, and quality. Photos are laid out on a red screen. date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
   path: "/date-print/en/",
   otherPath: "/date-print/",
   otherLang: "ja",
@@ -193,7 +193,7 @@ const en: typeof ja = {
   freeLabel: "Date for the stamp",
   copyDateOnly: "Copy date only",
 
-  styles: { seg: "Segment", dot: "Dot" },
+  styles: { seg: "Segment", dot: "Dot", thin: "Thin segment" },
 
   jpegBroken: "This page could not read the JPEG structure",
   noteAux: "Extra images, such as the one for HDR display, are not kept.",
