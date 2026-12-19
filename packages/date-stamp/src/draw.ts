@@ -4,6 +4,11 @@ export interface Pos {
   y: number;
 }
 
+// 日付の見え方の調整。省いた項目は、フィルムカメラに合わせた標準の値になる
+export interface Look {
+  color?: StampColor;
+}
+
 interface Kind {
   digit: number;
   body: number;
@@ -95,6 +100,23 @@ const KIND: Record<StampStyle, Kind> = {
     red: [232, 58, 12],
     amber: [255, 200, 36],
   },
+};
+export const COLORS = ["orange", "red", "yellow", "white"] as const;
+export type StampColor = (typeof COLORS)[number];
+// 縁と芯の色。橙は字の種類ごとの色（KIND）を使う
+const TINT: Record<Exclude<StampColor, "orange">, number[][]> = {
+  red: [
+    [230, 20, 18],
+    [255, 10, 12],
+  ],
+  yellow: [
+    [225, 205, 45],
+    [255, 226, 130],
+  ],
+  white: [
+    [120, 140, 176],
+    [246, 246, 240],
+  ],
 };
 const kindOf = (st: string): Kind =>
   KIND[st as StampStyle] || KIND[STYLES[0]];
@@ -303,6 +325,7 @@ function stampLayers(
   R: number,
   real: number,
   light: (W: number, H: number) => Float32Array,
+  look: Look,
 ) {
   const K = kindOf(st),
     W = Math.ceil((textW(s, st) + PAD * 2) * R),
@@ -354,8 +377,10 @@ function stampLayers(
     v = (v - a) / (b - a);
     return v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v);
   };
-  const [r0, g0, b0] = K.red,
-    [r1, g1, b1] = K.amber;
+  const [[r0, g0, b0], [r1, g1, b1]] =
+    look.color && look.color !== "orange"
+      ? TINT[look.color]
+      : [K.red, K.amber];
   for (let i = 0; i < n; i++) {
     const j = i * 4,
       N = 1 + amp * grain[i],
@@ -425,6 +450,7 @@ export function drawStamp(
   s: string,
   style: string,
   pos?: Pos | null,
+  look: Look = {},
 ) {
   if (!s) return;
   const st = normalizeStyle(style);
@@ -463,7 +489,7 @@ export function drawStamp(
     } catch {}
     return a;
   };
-  const L = stampLayers(s, st, R, real, light);
+  const L = stampLayers(s, st, R, real, light, look);
   g.save();
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = "high";

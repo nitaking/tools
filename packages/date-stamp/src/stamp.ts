@@ -1,6 +1,10 @@
-import { EDGE, PAD, SIZE, drawStamp, textW, type Pos } from "./draw";
+import { EDGE, PAD, SIZE, drawStamp, textW, type Look, type Pos } from "./draw";
 import { StampError } from "./errors";
 import { decode, openImage, orientation, rotation } from "./image";
+
+export interface ExportOptions {
+  look?: Look;
+}
 
 // 元の形式・画素数・メタ情報のまま、日付を入れたファイルを作る。
 // turn は右へ90度ずつ回す回数（0〜3）。EXIF の向きは書き換えず、画素の並びを変えて回す
@@ -10,6 +14,7 @@ export async function stampFile(
   style: string,
   pos?: Pos | null,
   turn = 0,
+  opt: ExportOptions = {},
 ): Promise<Blob> {
   const im = await openImage(file),
     bmp = await decode(file, im);
@@ -38,7 +43,7 @@ export async function stampFile(
   g.drawImage(bmp, 0, 0);
   bmp.close();
   g.setTransform(back);
-  drawStamp(g, odd ? vh : vw, odd ? vw : vh, text, style, pos);
+  drawStamp(g, odd ? vh : vw, odd ? vw : vh, text, style, pos, opt.look);
   const raw = await new Promise<Blob | null>((r) =>
     c.toBlob(r, im.mime, im.quality),
   );
@@ -59,6 +64,7 @@ export async function stampPng(
   style: string,
   pos?: Pos | null,
   turn = 0,
+  opt: ExportOptions = {},
 ): Promise<Blob> {
   const im = await openImage(file),
     bmp = await decode(file, im);
@@ -80,7 +86,7 @@ export async function stampPng(
   g.drawImage(bmp, 0, 0);
   bmp.close();
   g.resetTransform();
-  drawStamp(g, w, h, text, style, pos);
+  drawStamp(g, w, h, text, style, pos, opt.look);
   const png = await new Promise<Blob | null>((r) =>
     c.toBlob(r, "image/png"),
   );
@@ -91,7 +97,11 @@ export async function stampPng(
 }
 
 // 日付のスタンプだけを、背景が透明なPNGにする。字の高さは170画素で、光のにじみの分の余白が付く
-export function stampOnly(text: string, style: string): Promise<Blob> {
+export function stampOnly(
+  text: string,
+  style: string,
+  look: Look = {},
+): Promise<Blob> {
   const S = 170 / SIZE,
     px = 170,
     e = S * EDGE - PAD * px,
@@ -102,7 +112,7 @@ export function stampOnly(text: string, style: string): Promise<Blob> {
   c.height = Math.ceil((1 + PAD * 2) * px);
   const g = c.getContext("2d")!;
   g.translate(c.width - S + e, c.height - S + e);
-  drawStamp(g, S, S, text, style);
+  drawStamp(g, S, S, text, style, null, look);
   return new Promise<Blob>((r, f) =>
     c.toBlob((b) => (b ? r(b) : f(Error())), "image/png"),
   );

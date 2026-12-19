@@ -9,11 +9,19 @@ export {
 } from "./format";
 export { openImage, rotation, type Exif, type OpenedImage } from "./image";
 export {
+  COLORS,
   STYLES,
   drawStamp,
   normalizeStyle,
   stampRect,
+  type Look,
   type Pos,
+  type StampColor,
   type StampStyle,
 } from "./draw";
-export { stampFile, stampOnly, stampPng } from "./stamp";
+export {
+  stampFile,
+  stampOnly,
+  stampPng,
+  type ExportOptions,
+} from "./stamp";
