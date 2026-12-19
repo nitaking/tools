@@ -14,6 +14,8 @@ interface Kind {
   slant: number;
   core: number;
   halo: number;
+  // 7セグの線の太さ（字の高さに対する割合）。無ければ 0.145
+  stroke?: number;
   red: number[];
   amber: number[];
 }
@@ -21,7 +23,7 @@ interface Kind {
 /* ---------- 日付の描画 ---------- */
 // フィルムカメラの日付は、小さな表示器の光をフィルムに直接焼き付けたもの。
 // 字の形を小さな作業用キャンバスに描き、光の広がり（芯・縁・もや）と粒子を画素ごとに計算してから写真に重ねる。
-export const STYLES = ["seg", "dot"] as const;
+export const STYLES = ["seg", "dot", "thin"] as const;
 export type StampStyle = (typeof STYLES)[number];
 const SEG: Record<string, string> = {
   0: "abcdef",
@@ -72,10 +74,25 @@ const KIND: Record<StampStyle, Kind> = {
     ".": 2 / 7,
     ":": 3 / 7,
     slant: 0,
-    core: 0.014,
-    halo: 0.045,
+    core: 0.026,
+    halo: 0.065,
     red: [236, 74, 8],
     amber: [255, 194, 12],
+  },
+  // 90年代のコンパクトカメラに多い、線が細くて傾きのない7セグ
+  thin: {
+    digit: 0.84,
+    body: 0.64,
+    gap: 0.3,
+    "'": 0.3,
+    ".": 0.3,
+    ":": 0.42,
+    slant: 0,
+    core: 0.018,
+    halo: 0.055,
+    stroke: 0.08,
+    red: [226, 26, 10],
+    amber: [255, 200, 36],
   },
 };
 const kindOf = (st: string): Kind =>
@@ -107,10 +124,26 @@ export const textW = (s: string, st: string) => layout(s, st).w;
 function glyphs(s: string, st: string) {
   const P = new Path2D();
   if (kindOf(st) === KIND.dot) {
+    // 丸い点。点ごとに大きさ（＝明るさ）をわずかにばらつかせる。同じ日付なら毎回同じになる
+    // q0 は点の半径（1マスに対する割合）、v はばらつきの幅
     const u = 1 / 7,
-      d = u * 0.86,
-      o = (u - d) / 2,
-      sq = (X: number, Y: number) => P.rect(X + o, Y + o, d, d);
+      q0 = 0.42,
+      v = 0.2;
+    let seed = 0;
+    for (const c of s + st)
+      seed = Math.imul(seed ^ c.charCodeAt(0), 0x9e3779b1) | 0;
+    const rnd = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const sq = (X: number, Y: number) => {
+      const q = u * q0 * (1 - v + 2 * v * rnd());
+      P.moveTo(X + u / 2 + q, Y + u / 2);
+      P.arc(X + u / 2, Y + u / 2, q, 0, Math.PI * 2);
+      P.closePath();
+    };
     for (const [c, x] of layout(s, st).a) {
       if (c === "'") {
         sq(x, 0);
@@ -132,7 +165,7 @@ function glyphs(s: string, st: string) {
     return P;
   }
   // 両端が丸い棒。角で隣の棒と離れている
-  const t = 0.145,
+  const t = kindOf(st).stroke ?? 0.145,
     r = t / 2,
     W = 0.54,
     d = 0.128;
