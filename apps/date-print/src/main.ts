@@ -245,79 +245,19 @@ async function walk(e, out) {
     );
   };
 
-  function sample() {
-    const c = document.createElement("canvas"),
-      w = (c.width = 1500),
-      h = (c.height = 1000),
-      g = c.getContext("2d");
-    const grad = (a, b, ...s) => {
-      const r = g.createLinearGradient(0, a, 0, b);
-      s.forEach((x, i) => r.addColorStop(i / (s.length - 1), x));
-      return r;
-    };
-    const blob = (col, pts) => {
-      g.fillStyle = col;
-      g.beginPath();
-      g.moveTo(0, h);
-      g.lineTo(0, pts[0]);
-      const n = pts.length - 1;
-      for (let i = 1; i <= n; i++) {
-        const x = (w * i) / n,
-          q = (w * (i - 0.5)) / n;
-        g.bezierCurveTo(q, pts[i - 1], q, pts[i], x, pts[i]);
-      }
-      g.lineTo(w, h);
-      g.fill();
-    };
-    g.fillStyle = grad(0, 600, "#31527f", "#c07f92", "#f8b678");
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#ffe9bd";
-    g.beginPath();
-    g.arc(1010, 500, 74, 0, 7);
-    g.fill();
-    blob("#8d6f92", [520, 470, 540, 500, 560, 520, 490]);
-    blob("#5d587f", [560, 530, 480, 570, 590, 570, 560]);
-    g.fillStyle = grad(590, 1000, "#d99187", "#3d5478", "#1e3350");
-    g.fillRect(0, 590, w, h);
-    g.fillStyle = "#ffe0ac";
-    for (let i = 0; i < 17; i++) {
-      const y = 600 + i * 17,
-        l = 150 - i * 5 + ((i * 53) % 60);
-      g.globalAlpha = 0.85 - i * 0.04;
-      g.fillRect(1010 - l / 2 + ((i * 37) % 30) - 15, y, l, 5);
-    }
-    g.globalAlpha = 1;
-    g.fillStyle = "#182338";
-    g.beginPath();
-    g.moveTo(330, 690);
-    g.lineTo(610, 690);
-    g.quadraticCurveTo(580, 745, 540, 745);
-    g.lineTo(380, 745);
-    g.quadraticCurveTo(345, 735, 330, 690);
-    g.fill();
-    g.fillStyle = "#f7e5d2";
-    g.beginPath();
-    g.moveTo(462, 675);
-    g.lineTo(462, 390);
-    g.quadraticCurveTo(600, 540, 592, 675);
-    g.fill();
-    g.fillStyle = "#dba592";
-    g.beginPath();
-    g.moveTo(446, 675);
-    g.lineTo(446, 440);
-    g.quadraticCurveTo(370, 570, 352, 675);
-    g.fill();
-    blob("#101a2b", [850, 900, 930, 950, 975, 985, 990]);
-    return c;
-  }
+  // 写真を入れる前に見せる見本
+  const sample = new Image();
+  sample.onload = () => redraw();
+  sample.src = "/date-print/demo.jpg";
   const demo = {
-    pic: sample(),
+    pic: sample,
     w: 1500,
     h: 1000,
     date: local(Date.now()),
     canvas: $("demo"),
   };
   function paint(i, c = i.canvas) {
+    if (!i.pic.width) return;
     const w = Math.min(
       i.pic.width,
       Math.round(
