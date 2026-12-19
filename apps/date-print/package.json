@@ -5,5 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tools/date-stamp": "workspace:*"
   }
 }

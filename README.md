@@ -22,6 +22,8 @@ apps/
     build.mjs         Bundles the script and writes one page for each language
     src/main.ts       The script
     src/messages.ts   The Japanese and English text
+packages/
+  date-stamp/         Shared code: reads the capture date, formats it, draws the stamp, and exports the photo
 public/
   _headers            Response headers (Content-Security-Policy, etc.)
   _redirects          Redirects / to /date-print/
@@ -29,7 +31,7 @@ dist/                 Build output (not committed)
 wrangler.jsonc        Cloudflare Workers configuration
 ```
 
-Code shared between tools goes in `packages/`.
+Code shared between tools goes in `packages/`. `date-stamp` has no page elements and no styles, so each tool builds its own screen on top of it.
 
 ## Build
 

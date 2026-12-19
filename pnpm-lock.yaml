@@ -18,7 +18,13 @@ importers:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)
 
-  apps/date-print: {}
+  apps/date-print:
+    dependencies:
+      '@tools/date-stamp':
+        specifier: workspace:*
+        version: link:../../packages/date-stamp
+
+  packages/date-stamp: {}
 
 packages:
 
