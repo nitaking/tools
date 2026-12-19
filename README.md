@@ -1,46 +1,46 @@
 # tools
 
-ブラウザの中だけで動作する小さなツール集です。<https://tools.nitaking.dev/> で公開しています。
+A collection of small tools that run entirely in the browser, published at <https://tools.nitaking.dev/>.
 
-各ツールは単独で動作する1つの HTML ファイルで、ビルドは不要です。
+Each tool is a single self-contained HTML file. There is no build step.
 
-## ツール
+## Tools
 
-### 日付プリント
+### Date Print (日付プリント)
 
 <https://tools.nitaking.dev/date-print/>
 
-写真にフィルムカメラ風の日付を焼き込むツールです。
+Burns a film-camera-style date stamp into photos. The interface is in Japanese.
 
-- JPEG・PNG・WebP に対応しています。写真、フォルダ、ZIP をまとめてドロップできます。
-- 写真に記録された撮影日時を読み取り、日付として表示します。日付は写真ごとに変更できます。
-- 画像サイズ（ピクセル数）と、EXIF・GPS・XMP・ICC プロファイルなどのメタ情報を保持したまま保存します。
-- 日付入りの写真、または日付のスタンプだけ（背景が透明な PNG）をクリップボードにコピーできます。
-- 写真はブラウザの中だけで処理し、外部に送信しません。
+- Supports JPEG, PNG, and WebP. Drop photos, folders, or ZIP files in bulk.
+- Reads the capture date recorded in each photo and uses it as the stamp. The date can be changed per photo.
+- Saves with the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) preserved.
+- Copies the stamped photo, or just the date stamp as a transparent PNG, to the clipboard.
+- Photos are processed in the browser only and are never uploaded.
 
-## 構成
+## Structure
 
 ```
 site/
-  _headers            応答ヘッダー（Content-Security-Policy など）
-  _redirects          / から /date-print/ への転送
+  _headers            Response headers (Content-Security-Policy, etc.)
+  _redirects          Redirect from / to /date-print/
   date-print/
-    index.html        日付プリント本体
-wrangler.jsonc        Cloudflare Workers の設定
+    index.html        Date Print
+wrangler.jsonc        Cloudflare Workers configuration
 ```
 
-## ローカルで開く
+## Run locally
 
-`site/date-print/index.html` をブラウザで直接開くと動作します。
+Open `site/date-print/index.html` directly in a browser.
 
-## デプロイ
+## Deploy
 
-Cloudflare Workers の静的アセットとして配信しています。
+The site is served as static assets on Cloudflare Workers.
 
 ```sh
 npx wrangler deploy
 ```
 
-## アクセス解析
+## Analytics
 
-アクセス数の計測に Cloudflare Web Analytics を使用しています。クッキーは使用しません。
+Page views are measured with Cloudflare Web Analytics. No cookies are used.
