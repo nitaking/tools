@@ -14,6 +14,8 @@ interface Kind {
   slant: number;
   core: number;
   halo: number;
+  // 7セグの線の太さ（字の高さに対する割合）。無ければ 0.145
+  stroke?: number;
   red: number[];
   amber: number[];
 }
@@ -21,7 +23,7 @@ interface Kind {
 /* ---------- 日付の描画 ---------- */
 // フィルムカメラの日付は、小さな表示器の光をフィルムに直接焼き付けたもの。
 // 字の形を小さな作業用キャンバスに描き、光の広がり（芯・縁・もや）と粒子を画素ごとに計算してから写真に重ねる。
-export const STYLES = ["seg", "dot"] as const;
+export const STYLES = ["seg", "dot", "thin"] as const;
 export type StampStyle = (typeof STYLES)[number];
 const SEG: Record<string, string> = {
   0: "abcdef",
@@ -76,6 +78,21 @@ const KIND: Record<StampStyle, Kind> = {
     halo: 0.045,
     red: [236, 74, 8],
     amber: [255, 194, 12],
+  },
+  // 90年代のコンパクトカメラに多い、線が細くて傾きのない7セグ
+  thin: {
+    digit: 0.84,
+    body: 0.64,
+    gap: 0.3,
+    "'": 0.3,
+    ".": 0.3,
+    ":": 0.42,
+    slant: 0,
+    core: 0.018,
+    halo: 0.055,
+    stroke: 0.08,
+    red: [226, 26, 10],
+    amber: [255, 200, 36],
   },
 };
 const kindOf = (st: string): Kind =>
@@ -132,7 +149,7 @@ function glyphs(s: string, st: string) {
     return P;
   }
   // 両端が丸い棒。角で隣の棒と離れている
-  const t = 0.145,
+  const t = kindOf(st).stroke ?? 0.145,
     r = t / 2,
     W = 0.54,
     d = 0.128;
