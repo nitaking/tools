@@ -247,8 +247,12 @@ async function walk(e, out) {
 
   // 写真を入れる前に見せる見本
   const sample = new Image();
-  sample.onload = () => redraw();
-  sample.src = "/date-print/demo.jpg";
+  sample.onload = () => {
+    demo.w = sample.naturalWidth;
+    demo.h = sample.naturalHeight;
+    redraw();
+  };
+  sample.src = `/date-print/demo${["", 2, 3][Math.floor(Math.random() * 3)]}.jpg`;
   const demo = {
     pic: sample,
     w: 1500,
