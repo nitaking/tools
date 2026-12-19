@@ -4,7 +4,7 @@ const ja = {
   lang: "ja",
   title: "日付プリント Pro",
   description:
-    "写真にフィルムカメラ風の日付を入れるツール。日付の大きさ・位置・色・にじみを数値で決め、等倍で確かめてから、画質と画像サイズを指定して書き出せる。",
+    "写真にフィルムカメラ風の日付を入れるツール。日付の大きさ・位置・色・にじみを写真の上で直接決めて、まとめて書き出せる。画質と画像サイズの指定や、時刻のずれ直しもできる。",
   path: "/date-print-pro/",
   otherPath: "/date-print-pro/en/",
   otherLang: "en",
@@ -15,8 +15,11 @@ const ja = {
   none: "選択を解除",
   remove: "選択した写真を外す",
   listLabel: "写真の一覧",
-  heading: "写真をここにドロップ",
-  lead: "JPEG・PNG・WebPに対応しています。写真はこのブラウザの中だけで処理し、外部に送信しません。",
+  looks: "日付の見た目",
+  box: "日付。ドラッグか矢印キーで動かし、角のドラッグか＋と−のキーで大きさを変える",
+  sample: "サンプル写真です。自分の写真はドロップでも追加できます。写真は外部に送信しません。",
+  details: "詳細",
+  close: "閉じる",
   pick: "写真を選ぶ",
   previewLabel: "日付を入れた写真",
   fit: "全体",
@@ -46,7 +49,7 @@ const ja = {
   x: "横の位置",
   y: "縦の位置",
   glow: "にじみ",
-  unitNote: "字の高さと余白は、写真の短い辺に対する割合です。",
+  unitNote: "字の高さと余白は、写真の短い辺に対する割合です。見た目と位置は、すべての写真に共通です。",
 
   output: "書き出し",
   keepQuality: "画質を元の写真に合わせる",
@@ -55,7 +58,7 @@ const ja = {
   longEdge: "長辺",
   dropGps: "位置情報（GPS）を消す",
 
-  styles: { seg: "セグメント", dot: "ドット" },
+  styles: { seg: "セグメント", dot: "ドット", thin: "細いセグメント" },
   colors: { orange: "橙", red: "赤", yellow: "黄", white: "白" },
 
   jpegBroken: "JPEGの構造を読み取れませんでした",
@@ -87,7 +90,7 @@ const en: typeof ja = {
   lang: "en",
   title: "Date Print Pro",
   description:
-    "Add a film-camera-style date stamp to photos. Set the size, position, color, and glow by number, check the result at 100%, and choose the quality and image size for export.",
+    "Add a film-camera-style date stamp to photos. Drag the stamp on the photo to place and resize it, pick a look, and export all photos at once. You can also set the quality and image size, and shift the time.",
   path: "/date-print-pro/en/",
   otherPath: "/date-print-pro/",
   otherLang: "ja",
@@ -98,8 +101,11 @@ const en: typeof ja = {
   none: "Deselect all",
   remove: "Remove selected",
   listLabel: "Photos",
-  heading: "Drop photos here",
-  lead: "JPEG, PNG, and WebP are supported. Your photos are processed in this browser and never uploaded.",
+  looks: "Stamp looks",
+  box: "Date stamp. Drag it or use the arrow keys to move it. Drag a corner or press + and − to resize it",
+  sample: "This is a sample photo. You can also drop your own photos here. They are never uploaded.",
+  details: "Details",
+  close: "Close",
   pick: "Choose photos",
   previewLabel: "Photo with the date stamp",
   fit: "Fit",
@@ -129,7 +135,7 @@ const en: typeof ja = {
   x: "Horizontal",
   y: "Vertical",
   glow: "Glow",
-  unitNote: "Height and margin are percentages of the photo's short side.",
+  unitNote: "Height and margin are percentages of the photo's short side. The look and position apply to all photos.",
 
   output: "Export",
   keepQuality: "Match the original quality",
@@ -138,7 +144,7 @@ const en: typeof ja = {
   longEdge: "Long side",
   dropGps: "Remove location (GPS)",
 
-  styles: { seg: "Segment", dot: "Dot" },
+  styles: { seg: "Segment", dot: "Dot", thin: "Thin segment" },
   colors: { orange: "Orange", red: "Red", yellow: "Yellow", white: "White" },
 
   jpegBroken: "Could not read the JPEG structure",

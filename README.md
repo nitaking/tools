@@ -11,7 +11,7 @@ The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, 
 | Tool | What it does | Open | Details |
 |---|---|---|---|
 | Date Print (日付プリント) | Adds a film-camera-style date stamp to photos | [English](https://tools.nitaking.dev/date-print/en/), [Japanese](https://tools.nitaking.dev/date-print/) | [README](apps/date-print/README.md) |
-| Date Print Pro (日付プリント Pro) | Adds the same stamp with numeric control over its look and the export | [English](https://tools.nitaking.dev/date-print-pro/en/), [Japanese](https://tools.nitaking.dev/date-print-pro/) | [README](apps/date-print-pro/README.md) |
+| Date Print Pro (日付プリント Pro) | Adds the same stamp on a large preview where you drag it into place, with control over its look and the export | [English](https://tools.nitaking.dev/date-print-pro/en/), [Japanese](https://tools.nitaking.dev/date-print-pro/) | [README](apps/date-print-pro/README.md) |
 
 ## Structure
 

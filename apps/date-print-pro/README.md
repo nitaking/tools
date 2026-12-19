@@ -1,13 +1,15 @@
 # Date Print Pro (日付プリント Pro)
 
-Date Print Pro adds a film-camera-style date stamp to photos, with numeric control over the stamp and the export. It runs in the browser and is designed for desktop screens.
+Date Print Pro adds a film-camera-style date stamp to photos. You place the stamp directly on the photo, and fine settings are one click away. It runs in the browser and is designed for desktop screens.
 
 - English: <https://tools.nitaking.dev/date-print-pro/en/>
 - Japanese: <https://tools.nitaking.dev/date-print-pro/>
 
 ## What it does
 
-- Sets the height, margin, position, color, and glow of the stamp by number.
+- Moves the stamp when you drag it, and resizes it when you drag a corner. The arrow keys and the + and - keys also work.
+- Shows six looks on your own photo. Click one to use it.
+- Sets the date format, digits, color, height, margin, position, and glow in "Details".
 - Shows the photo at 100%, at the size it will be exported. Drag to move around. JPEG and WebP compression is not part of the preview.
 - Shifts the time of all selected photos, to correct a camera clock or a time zone. Only the stamp changes, not the capture date in EXIF.
 - Exports with the quality and the long side you choose. By default it matches the original quality and keeps the original size.
