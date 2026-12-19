@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日付プリント</title>
-<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。日付の位置は写真ごとにドラッグで動かせる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
+<meta name="claude:search" content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d63a24,#8a2114);--bar:light-dark(#fff,#1d1514);--ink:light-dark(#241412,#fbeeea);--fill:light-dark(#f7efed,#33231f);--onink:light-dark(#fff,#241412)}
@@ -28,15 +28,13 @@ main{flex:1;padding-bottom:24px}
 #start p{margin:0 0 16px;max-width:30em}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px 14px;align-items:end}
 #grid.solo{grid-template-columns:minmax(0,min(720px,max(230px,calc((100vh - 240px)*var(--ar,1)))));justify-content:center}
-.tile{position:relative}
 .tile canvas{width:100%;display:block}
 .tile div{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:48px}
 .tile input{flex:1;min-height:44px;border:0;background:none;padding:0;color-scheme:dark;font-variant-numeric:tabular-nums}
 .tile small{font-size:13px;line-height:1.3;order:3;flex-basis:100%;padding-bottom:6px}
 .tile button{width:44px;height:44px;flex:none;border:0;background:none;font-size:22px;line-height:1;cursor:pointer}
 .tile .copy{width:auto;min-width:44px;padding:0 8px;font-size:14px;font-weight:700}
-.tile .grip{position:absolute;width:auto;height:auto;padding:0;touch-action:none;cursor:grab}
-.tile .all{flex:0 1 auto;min-height:44px;height:auto;line-height:1.3}
+.tile .open{display:block;width:100%;height:auto;padding:0;cursor:zoom-in}
 .tile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0 0 10px;font-size:13px;line-height:1.5}
 .tile dt{opacity:.75}.tile dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 footer{position:sticky;bottom:0;background:var(--bar);color:var(--ink);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -51,6 +49,22 @@ footer :focus-visible,footer label:has(:focus-visible){outline:3px solid var(--i
 #free .btn{background:var(--ink);color:var(--onink);padding-inline:14px;white-space:nowrap}
 #save{background:light-dark(#d63a24,#ff8a75);color:light-dark(#fff,#241412);margin-left:auto;font-size:18px}
 #msg{margin:0;flex:1 1 100%;font-size:14px;white-space:pre-line;max-height:7em;overflow:auto}#msg:empty{display:none}
+html:has(#view[open]){overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);color:#fff}
+#view[open]{display:flex;flex-direction:column;gap:8px}
+#view::backdrop{background:var(--bg)}
+#view button{min-width:44px;min-height:44px;border:0;border-radius:6px;cursor:pointer}
+.vbar{display:flex;align-items:center;gap:8px}
+#vno{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+#vclose{background:none;font-size:28px;line-height:1}
+#stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+#vc{display:block;touch-action:none}
+#vmsg{margin:0;font-size:14px;text-align:center}#vmsg:empty{display:none}
+.vctl{display:flex;justify-content:center;align-items:center;gap:16px}
+#pad{display:grid;grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:4px}
+#pad button{background:rgb(255 255 255/.2);font-size:20px;line-height:1}
+.vside{display:flex;flex-direction:column;gap:8px}
+.vside .btn{padding-inline:14px;line-height:1.3}
 @media(max-width:560px){header{padding-block:14px}h1{font-size:26px}#start{grid-template-columns:minmax(0,1fr)}#grid:not(.solo){grid-template-columns:1fr 1fr;gap:12px 10px}.tile div{gap:2px}.tile input{font-size:16px}.tile:has(.copy) input{flex-basis:100%}#fmt,#style,#free{width:100%}#fmt label,#style label{flex:1;padding-inline:4px}#save{width:100%}}
 </style>
 </head>
@@ -70,6 +84,19 @@ footer :focus-visible,footer label:has(:focus-visible){outline:3px solid var(--i
   </section>
   <section id="grid" aria-label="日付を入れた写真" hidden></section>
 </main>
+<dialog id="view" aria-label="日付の位置">
+  <div class="vbar"><button class="btn white" id="vprev" type="button">前へ</button><span id="vno"></span><button class="btn white" id="vnext" type="button">次へ</button><button id="vclose" type="button" aria-label="閉じる">×</button></div>
+  <div id="stage"><canvas id="vc"></canvas></div>
+  <p id="vmsg" role="status"></p>
+  <div class="vctl">
+    <div id="pad">
+      <button type="button" data-to="0 0" aria-label="左上の隅へ">◤</button><button type="button" data-step="0 -1" aria-label="上へ">↑</button><button type="button" data-to="1 0" aria-label="右上の隅へ">◥</button>
+      <button type="button" data-step="-1 0" aria-label="左へ">←</button><span></span><button type="button" data-step="1 0" aria-label="右へ">→</button>
+      <button type="button" data-to="0 1" aria-label="左下の隅へ">◣</button><button type="button" data-step="0 1" aria-label="下へ">↓</button><button type="button" data-to="1 1" aria-label="右下の隅へ">◢</button>
+    </div>
+    <div class="vside"><button class="btn white" id="vall" type="button">全部の写真にこの位置を使う</button><button class="btn white" id="vreset" type="button">位置を戻す</button></div>
+  </div>
+</dialog>
 <footer id="foot" hidden><div class="in">
   <p id="msg" role="status"></p>
   <div id="fmt" role="radiogroup" aria-label="日付の形"></div>
@@ -485,26 +512,63 @@ function sample(){
   return c;
 }
 const demo={pic:sample(),w:1500,h:1000,date:local(Date.now()),canvas:$('demo')};
-function paint(i){
-  const c=i.canvas,w=Math.min(i.pic.width,Math.round((c.clientWidth||300)*Math.min(2,devicePixelRatio||1)));
+function paint(i,c=i.canvas){
+  const w=Math.min(i.pic.width,Math.round((c.clientWidth||300)*Math.min(2,devicePixelRatio||1)));
   c.width=w;c.height=Math.max(1,Math.round(w*i.h/i.w));
   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i.pic,0,0,c.width,c.height);drawStamp(g,c.width,c.height,i.date,fmt,style,i.pos);
-  if(!i.grip)return;
-  // 日付をつかむ範囲。日付の周りを少し広げる
-  const s=formatDate(i.date,fmt),r=s&&stampRect(c.width,c.height,s,KIND[style]?style:STYLES[0][0],i.pos),k=c.clientWidth/c.width,e=10;
-  i.grip.hidden=!s;
-  if(s)Object.assign(i.grip.style,{left:`${r.x*k-e}px`,top:`${r.y*k-e}px`,width:`${r.tw*r.px*k+e*2}px`,height:`${r.px*k+e*2}px`});
 }
 // 位置を変える。右下はnull（初期位置）として持つ
-function setPos(i,p){i.pos=p&&(p.x<1||p.y<1)?{x:p.x,y:p.y}:null;marks(i);if(i.vis)paint(i)}
-function marks(i){i.reset.hidden=!i.pos;i.all.hidden=!i.pos||items.length<2}
+function setPos(i,p){i.pos=p&&(p.x<1||p.y<1)?{x:p.x,y:p.y}:null;if(i.vis)paint(i);if(i===cur)paint(i,vc)}
+
+/* 1枚表示。日付の位置はここで動かす。
+   刻みは短い辺の2%で、右下からの距離で数える。左端・上端は刻みに関係なく端で止まる */
+const V=$('view'),vc=$('vc');let cur=null,drag=null;
+const geo=i=>{const s=formatDate(i.date,fmt),r=s&&stampRect(i.w,i.h,s,KIND[style]?style:STYLES[0][0],i.pos);
+  return r&&{...r,st:Math.min(i.w,i.h)*.02,fx:Math.max(0,r.fx),fy:Math.max(0,r.fy),ox:i.w-r.m-r.tw*r.px-r.x,oy:i.h-r.m-r.px-r.y}};
+const place=(i,r,ox,oy)=>setPos(i,{x:r.fx?1-ox/r.fx:1,y:r.fy?1-oy/r.fy:1});
+function step(i,dx,dy){
+  const r=geo(i);if(!r)return;
+  const f=(o,d,len)=>{const n=o/r.st;return Math.min(len,Math.max(0,d>0?(Math.floor(n+1e-6)+1)*r.st:d<0?(Math.ceil(n-1e-6)-1)*r.st:o))};
+  place(i,r,f(r.ox,-dx,r.fx),f(r.oy,-dy,r.fy));
+}
+const snap=(o,len,st)=>{const g=Math.min(len,Math.max(0,Math.round(o/st)*st));return Math.abs(len-o)<Math.abs(g-o)?len:g};
+function fit(){if(!cur)return;const s=$('stage'),k=Math.min(s.clientWidth/cur.w,s.clientHeight/cur.h);vc.style.width=`${cur.w*k}px`;vc.style.height=`${cur.h*k}px`;paint(cur,vc)}
+function view(i){
+  const a=document.activeElement,n=items.indexOf(i),many=items.length>1;cur=i;drag=null;$('vmsg').textContent='';
+  $('vno').textContent=many?`${n+1} / ${items.length}`:'';
+  $('vprev').hidden=$('vnext').hidden=$('vall').hidden=!many;$('vprev').disabled=!n;$('vnext').disabled=n===items.length-1;
+  if(!V.open)V.showModal();else if(a?.disabled)$(n?'vprev':'vnext').focus();
+  fit();
+}
+V.onclose=()=>{const i=cur;cur=drag=null;i?.btn.focus()};
+$('vclose').onclick=()=>V.close();
+$('vprev').onclick=()=>{const n=items.indexOf(cur);if(n>0)view(items[n-1])};
+$('vnext').onclick=()=>{const n=items.indexOf(cur);if(n<items.length-1)view(items[n+1])};
+$('vreset').onclick=()=>setPos(cur,null);
+$('vall').onclick=()=>{for(const o of items)if(o!==cur)setPos(o,cur.pos);$('vmsg').textContent=`${items.length}枚の日付をこの位置にそろえました。`};
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;const [a,c]=(b.dataset.step||b.dataset.to).split(' ').map(Number);b.dataset.step?step(cur,a,c):setPos(cur,{x:a,y:c})};
+V.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!cur)return;e.preventDefault();step(cur,...d)};
+// 日付をつかんだ時だけドラッグする。動かした分を刻みに合わせる
+vc.onpointerdown=e=>{
+  if(e.button||!cur)return;const r=geo(cur);if(!r)return;
+  const k=cur.w/vc.clientWidth,b=vc.getBoundingClientRect(),x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,p=Math.max(r.px*.5,16*k);
+  if(x<r.x-p||x>r.x+r.tw*r.px+p||y<r.y-p||y>r.y+r.px+p)return;
+  vc.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,k,r};
+};
+vc.onpointermove=e=>{
+  if(!drag)return;const {r,k}=drag,ox=snap(r.ox-(e.clientX-drag.x)*k,r.fx,r.st),oy=snap(r.oy-(e.clientY-drag.y)*k,r.fy,r.st),q=geo(cur);
+  if(Math.abs(q.ox-ox)>1e-6||Math.abs(q.oy-oy)>1e-6)place(cur,r,ox,oy);
+};
+vc.onpointerup=vc.onpointercancel=()=>{drag=null};
+new ResizeObserver(fit).observe($('stage'));
 // 見えている写真だけ描く
 const io=new IntersectionObserver(es=>{for(const e of es){const i=e.target.item;i.vis=e.isIntersecting;if(i.vis)paint(i)}},{rootMargin:'300px'});
-let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(items.length)items.filter(i=>i.vis).forEach(paint);else paint(demo)})};
+let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(items.length)items.filter(i=>i.vis).forEach(i=>paint(i));else paint(demo)})};
 
 function tile(i){
   const el=(t,p={})=>Object.assign(document.createElement(t),p),d=el('div'),name=i.file.name;
   i.tile=el('div',{className:'tile',title:name,item:i});i.canvas=el('canvas');i.canvas.style.aspectRatio=`${i.w}/${i.h}`;
+  i.btn=el('button',{type:'button',className:'open'});i.btn.setAttribute('aria-label',`${name}を開いて日付の位置を変える`);i.btn.append(i.canvas);i.btn.onclick=()=>view(i);
   const t=el('input',{type:'date',value:i.date.slice(0,10),max:'9999-12-31'}),x=el('button',{type:'button',textContent:'×'});
   t.setAttribute('aria-label',`${name}の日付`);x.setAttribute('aria-label',`${name}を外す`);
   t.onchange=()=>{if(t.value)i.date=t.value+i.date.slice(10);else t.value=i.date.slice(0,10);show()};
@@ -530,37 +594,7 @@ function tile(i){
   b.setAttribute('aria-label',`${name}の情報`);b.setAttribute('aria-expanded','false');
   for(const [k,v] of rows)dl.append(el('dt',{textContent:k}),el('dd',{textContent:v}));
   b.onclick=()=>{dl.hidden=!dl.hidden;b.setAttribute('aria-expanded',String(!dl.hidden))};
-  // 日付の位置。日付をドラッグするか、プレビューの四隅を押して動かす
-  const gp=i.grip=el('button',{type:'button',className:'grip'});gp.setAttribute('aria-label',`${name}の日付の位置（矢印キーで隅に移す）`);
-  let drag=null;
-  gp.onpointerdown=e=>{if(e.button)return;gp.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:false,p:i.pos}};
-  gp.onpointermove=e=>{
-    if(!drag)return;
-    const c=i.canvas,k=c.width/c.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
-    if(!drag.moved&&Math.hypot(dx,dy)<4*k)return;
-    drag.moved=true;
-    const s=formatDate(i.date,fmt),r=s&&stampRect(c.width,c.height,s,KIND[style]?style:STYLES[0][0],drag.p);if(!s)return;
-    let x=Math.min(1,Math.max(0,(r.x+dx-r.m)/r.fx)),y=Math.min(1,Math.max(0,(r.y+dy-r.m)/r.fy));
-    // 隅に近ければ隅に吸い付く
-    const T=24*k,nx=x*r.fx<T?0:(1-x)*r.fx<T?1:-1,ny=y*r.fy<T?0:(1-y)*r.fy<T?1:-1;
-    if(nx>=0&&ny>=0){x=nx;y=ny}
-    i.pos={x,y};cancelAnimationFrame(i.raf);i.raf=requestAnimationFrame(()=>paint(i));
-  };
-  gp.onpointerup=gp.onpointercancel=()=>{if(drag?.moved)setPos(i,i.pos);drag=null};
-  gp.onkeydown=e=>{
-    const v={ArrowLeft:['x',0],ArrowRight:['x',1],ArrowUp:['y',0],ArrowDown:['y',1]}[e.key];if(!v)return;
-    e.preventDefault();setPos(i,{x:1,y:1,...i.pos,[v[0]]:v[1]});
-  };
-  i.canvas.onclick=e=>{
-    const b=i.canvas.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;
-    const x=fx<1/3?0:fx>2/3?1:-1,y=fy<1/3?0:fy>2/3?1:-1;
-    if(x>=0&&y>=0)setPos(i,{x,y});
-  };
-  i.reset=el('button',{type:'button',className:'copy',textContent:'位置を戻す',hidden:true});i.reset.setAttribute('aria-label',`${name}の日付を右下に戻す`);
-  i.reset.onclick=()=>setPos(i,null);
-  i.all=el('button',{type:'button',className:'copy all',textContent:'全部の写真にこの位置を使う',hidden:true});
-  i.all.onclick=()=>{for(const o of items)if(o!==i)setPos(o,i.pos);say(`${items.length}枚の日付をこの位置にそろえました。`)};
-  d.append(b,x,i.reset,i.all);i.tile.append(i.canvas,gp,d,dl);
+  d.append(b,x);i.tile.append(i.btn,d,dl);
 }
 function show(){
   const n=items.length;
@@ -571,7 +605,6 @@ function show(){
   $('save').disabled=busy!=='save'&&!!busy;
   for(const v of FMT){$('fmt-'+v).checked=v===fmt;$('fmt-'+v).nextSibling.textContent=formatDate((items[0]||demo).date,v)}
   for(const [v] of STYLES)$('style-'+v).checked=v===style;
-  items.forEach(marks);
   redraw();
 }
 async function add(list){
