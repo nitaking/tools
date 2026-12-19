@@ -2,7 +2,7 @@
 
 A collection of small tools that run entirely in the browser, published at <https://tools.nitaking.dev/>.
 
-Each tool is a single self-contained HTML file. There is no build step.
+The repository is an npm workspaces monorepo. Each tool is an app under `apps/`, written in TypeScript and bundled with esbuild.
 
 ## Tools
 
@@ -23,24 +23,41 @@ Adds a film-camera-style date stamp to photos. The interface is in Japanese.
 ## Structure
 
 ```
-site/
+apps/
+  date-print/
+    index.html        The page and its styles
+    src/main.ts       The script
+public/
   _headers            Response headers (Content-Security-Policy, etc.)
   _redirects          Redirects / to /date-print/
-  date-print/
-    index.html        The Date Print tool
+dist/                 Build output (not committed)
 wrangler.jsonc        Cloudflare Workers configuration
 ```
 
+Code shared between tools goes in `packages/`.
+
+## Build
+
+```sh
+npm install
+npm run build
+```
+
+The build copies `public/` into `dist/` and writes each tool to `dist/<tool name>/`.
+
 ## Run locally
 
-Open `site/date-print/index.html` directly in a browser.
+```sh
+npm run build
+npx wrangler dev
+```
 
 ## Deploy
 
 The site is served as static assets on Cloudflare Workers.
 
 ```sh
-npx wrangler deploy
+npm run deploy
 ```
 
 ## Analytics

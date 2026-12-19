@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>日付プリント</title>
+    <meta
+      name="claude:search"
+      content="写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメントとドットの2種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#d63a24, #8a2114);
+        --bar: light-dark(#fff, #1d1514);
+        --ink: light-dark(#241412, #fbeeea);
+        --fill: light-dark(#f7efed, #33231f);
+        --onink: light-dark(#fff, #241412);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: #fff;
+        font:
+          500 16px/1.55 "Zen Kaku Gothic New",
+          "Hiragino Sans",
+          "Yu Gothic UI",
+          "Noto Sans JP",
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      button,
+      input,
+      label {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      .over {
+        box-shadow: inset 0 0 0 10px #fff;
+      }
+      header,
+      main,
+      .in {
+        width: 100%;
+        max-width: 1240px;
+        margin-inline: auto;
+        padding-inline: max(16px, 3vw);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-block: 20px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.05;
+        font-weight: 900;
+        margin: 0;
+      }
+      .btn {
+        min-height: 48px;
+        padding: 8px 24px;
+        border: 0;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .white {
+        background: #fff;
+        color: #241412;
+      }
+      main {
+        flex: 1;
+        padding-bottom: 24px;
+      }
+      #clear {
+        margin-top: 24px;
+      }
+      #clr2 .btn {
+        margin-top: 8px;
+      }
+      #start {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: clamp(20px, 4vw, 56px);
+        align-items: center;
+      }
+      #start canvas {
+        width: 100%;
+        display: block;
+      }
+      #start h2 {
+        font-size: clamp(24px, 3.4vw, 40px);
+        line-height: 1.25;
+        font-weight: 900;
+        margin: 0 0 12px;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      #start p {
+        margin: 0 0 16px;
+        max-width: 30em;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+        gap: 20px 14px;
+        align-items: end;
+      }
+      #grid.solo {
+        grid-template-columns: minmax(
+          0,
+          min(720px, max(230px, calc((100vh - 240px) * var(--ar, 1))))
+        );
+        justify-content: center;
+      }
+      .tile canvas {
+        width: 100%;
+        display: block;
+      }
+      .tile div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 8px;
+        min-height: 48px;
+      }
+      .tile input {
+        flex: 1;
+        min-height: 44px;
+        border: 0;
+        background: none;
+        padding: 0;
+        color-scheme: dark;
+        font-variant-numeric: tabular-nums;
+      }
+      .tile small {
+        font-size: 13px;
+        line-height: 1.3;
+        order: 3;
+        flex-basis: 100%;
+        padding-bottom: 6px;
+      }
+      .tile button {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        border: 0;
+        background: none;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .tile .copy {
+        width: auto;
+        min-width: 44px;
+        padding: 0 8px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .tile .open {
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 0;
+        cursor: zoom-in;
+      }
+      .tile dl {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 2px 10px;
+        margin: 0 0 10px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .tile dt {
+        opacity: 0.75;
+      }
+      .tile dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        background: var(--bar);
+        color: var(--ink);
+        padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      footer :focus-visible,
+      footer label:has(:focus-visible) {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .in {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 20px;
+      }
+      #fmt,
+      #style {
+        display: flex;
+        gap: 4px;
+        flex: 0 1 auto;
+      }
+      #fmt label,
+      #style label {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 48px;
+        padding: 4px 14px;
+        border-radius: 6px;
+        background: var(--fill);
+        cursor: pointer;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #fmt input,
+      #style input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      #fmt label:has(:checked),
+      #style label:has(:checked) {
+        background: var(--ink);
+        color: var(--onink);
+        font-weight: 700;
+      }
+      #free {
+        display: flex;
+        gap: 4px;
+      }
+      #free input {
+        flex: 1;
+        min-height: 48px;
+        border: 0;
+        border-radius: 6px;
+        padding: 4px 10px;
+        background: var(--fill);
+      }
+      #free .btn {
+        background: var(--ink);
+        color: var(--onink);
+        padding-inline: 14px;
+        white-space: nowrap;
+      }
+      #save {
+        background: light-dark(#d63a24, #ff8a75);
+        color: light-dark(#fff, #241412);
+        margin-left: auto;
+        font-size: 18px;
+      }
+      #msg {
+        margin: 0;
+        flex: 1 1 100%;
+        font-size: 14px;
+        white-space: pre-line;
+        max-height: 7em;
+        overflow: auto;
+      }
+      #msg:empty {
+        display: none;
+      }
+      html:has(#view[open]) {
+        overflow: hidden;
+      }
+      #view {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        border: 0;
+        padding: 8px max(8px, env(safe-area-inset-right, 0px))
+          calc(8px + env(safe-area-inset-bottom, 0px))
+          max(8px, env(safe-area-inset-left, 0px));
+        background: var(--bg);
+        color: #fff;
+      }
+      #view[open] {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #view::backdrop {
+        background: var(--bg);
+      }
+      #view button {
+        min-width: 44px;
+        min-height: 44px;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .vbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #vno {
+        flex: 1;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      #vclose {
+        background: none;
+        font-size: 28px;
+        line-height: 1;
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      #vc {
+        display: block;
+        touch-action: none;
+      }
+      #vmsg {
+        margin: 0;
+        font-size: 14px;
+        text-align: center;
+      }
+      #vmsg:empty {
+        display: none;
+      }
+      .vctl {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+      }
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-auto-rows: 48px;
+        gap: 4px;
+      }
+      #pad button {
+        background: rgb(255 255 255/0.2);
+        font-size: 20px;
+        line-height: 1;
+      }
+      .vside {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .vside .btn {
+        padding-inline: 14px;
+        line-height: 1.3;
+      }
+      @media (max-width: 560px) {
+        header {
+          padding-block: 14px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        #start {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #grid:not(.solo) {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px 10px;
+        }
+        .tile div {
+          gap: 2px;
+        }
+        .tile input {
+          font-size: 16px;
+        }
+        .tile:has(.copy) input {
+          flex-basis: 100%;
+        }
+        #fmt,
+        #style,
+        #free {
+          width: 100%;
+        }
+        #fmt label,
+        #style label {
+          flex: 1;
+          padding-inline: 4px;
+        }
+        #save {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>日付プリント</h1>
+      <button class="btn white" id="pick" type="button" hidden>
+        写真を追加
+      </button>
+    </header>
+    <input
+      type="file"
+      id="file"
+      accept="image/jpeg,image/png,image/webp,.zip,application/zip"
+      multiple
+      hidden
+    />
+    <main>
+      <section id="start">
+        <canvas
+          id="demo"
+          role="img"
+          aria-label="右下にオレンジ色の日付が入ったサンプル写真"
+        ></canvas>
+        <div>
+          <h2>写真をまとめて<wbr />ドロップ</h2>
+          <p>
+            何枚でも、フォルダごとでも大丈夫です。撮影日がすべての写真に入ります。
+          </p>
+          <p>
+            <button class="btn white" id="pick0" type="button">
+              写真を選ぶ
+            </button>
+          </p>
+          <p>
+            Googleフォトからまとめてダウンロードしたファイルは、ZIPのままドロップできます。コピーした写真は、Ctrl+V（Macは⌘+V）で貼り付けられます。
+          </p>
+          <p>
+            写真はこのブラウザの中だけで処理し、外部に送信しません。読み込んだ写真はこのブラウザに保存され、次に開いた時も表示されます。消すには、写真の「×」か、一覧の下の「すべての写真を外す」を押してください。
+          </p>
+        </div>
+      </section>
+      <section id="grid" aria-label="日付を入れた写真" hidden></section>
+      <div id="clear" hidden>
+        <button class="btn white" id="clr" type="button">
+          すべての写真を外す</button
+        ><span id="clr2" hidden
+          >すべての写真を外しますか。
+          <button class="btn white" id="clry" type="button">外す</button>
+          <button class="btn white" id="clrn" type="button">
+            やめる
+          </button></span
+        >
+      </div>
+    </main>
+    <dialog id="view" aria-label="日付の位置">
+      <div class="vbar">
+        <button class="btn white" id="vprev" type="button">前へ</button
+        ><span id="vno"></span
+        ><button class="btn white" id="vnext" type="button">次へ</button
+        ><button id="vclose" type="button" aria-label="閉じる">×</button>
+      </div>
+      <div id="stage"><canvas id="vc"></canvas></div>
+      <p id="vmsg" role="status"></p>
+      <div class="vctl">
+        <div id="pad">
+          <button type="button" data-to="0 0" aria-label="左上の隅へ">◤</button
+          ><button type="button" data-step="0 -1" aria-label="上へ">↑</button
+          ><button type="button" data-to="1 0" aria-label="右上の隅へ">
+            ◥
+          </button>
+          <button type="button" data-step="-1 0" aria-label="左へ">←</button
+          ><span></span
+          ><button type="button" data-step="1 0" aria-label="右へ">→</button>
+          <button type="button" data-to="0 1" aria-label="左下の隅へ">◣</button
+          ><button type="button" data-step="0 1" aria-label="下へ">↓</button
+          ><button type="button" data-to="1 1" aria-label="右下の隅へ">
+            ◢
+          </button>
+        </div>
+        <div class="vside">
+          <button class="btn white" id="vall" type="button">
+            全部の写真にこの位置を使う</button
+          ><button class="btn white" id="vreset" type="button">
+            位置を戻す
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <footer id="foot" hidden>
+      <div class="in">
+        <p id="msg" role="status"></p>
+        <div id="fmt" role="radiogroup" aria-label="日付の形"></div>
+        <div id="style" role="radiogroup" aria-label="日付の字の種類"></div>
+        <div id="free" hidden>
+          <input
+            type="datetime-local"
+            id="fdate"
+            max="9999-12-31T23:59"
+            aria-label="スタンプにする日付"
+          /><button class="btn" id="fcopy" type="button">日付だけコピー</button>
+        </div>
+        <button class="btn" id="save" type="button"></button>
+      </div>
+    </footer>
+    <script src="main.js"></script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "0894c1ec73fd4f49ab2e1100061dc9e0"}'
+    ></script>
+  </body>
+</html>
