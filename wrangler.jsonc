@@ -1,1 +1,1 @@
-{"name":"date-print","compatibility_date":"2026-12-16","assets":{"directory":"date-print"}}
+{"name":"date-print","compatibility_date":"2026-12-16","workers_dev":true,"assets":{"directory":"site"},"routes":[{"pattern":"tools.nitaking.dev","custom_domain":true}]}
