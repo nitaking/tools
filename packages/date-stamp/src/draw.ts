@@ -293,7 +293,7 @@ function blur(
   return a;
 }
 export const PAD = 0.7,
-  SIZE = 0.04,
+  SIZE = 0.035,
   EDGE = 0.06;
 // R は字の高さ（画素）、real は写真の上での字の高さ、light は下の写真の明るさを返す関数。
 // 重ねる2枚（光として足す分と、明るい所で読めるように塗る分）を返す
