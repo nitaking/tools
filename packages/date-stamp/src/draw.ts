@@ -4,6 +4,16 @@ export interface Pos {
   y: number;
 }
 
+// 日付の見え方の調整。省いた項目は、フィルムカメラに合わせた標準の値になる
+export interface Look {
+  // 字の高さと、写真の端からの余白。短い辺に対する割合
+  size?: number;
+  edge?: number;
+  color?: StampColor;
+  // にじみの強さ。1が標準で、0にすると芯だけになる
+  glow?: number;
+}
+
 interface Kind {
   digit: number;
   body: number;
@@ -95,6 +105,23 @@ const KIND: Record<StampStyle, Kind> = {
     red: [232, 58, 12],
     amber: [255, 200, 36],
   },
+};
+export const COLORS = ["orange", "red", "yellow", "white"] as const;
+export type StampColor = (typeof COLORS)[number];
+// にじみと芯の色。橙は字の種類ごとの色（KIND）を使う
+const TINT: Record<Exclude<StampColor, "orange">, number[][]> = {
+  red: [
+    [200, 8, 6],
+    [255, 72, 44],
+  ],
+  yellow: [
+    [224, 120, 6],
+    [255, 226, 70],
+  ],
+  white: [
+    [120, 140, 176],
+    [246, 246, 240],
+  ],
 };
 const kindOf = (st: string): Kind =>
   KIND[st as StampStyle] || KIND[STYLES[0]];
@@ -303,8 +330,10 @@ function stampLayers(
   R: number,
   real: number,
   light: (W: number, H: number) => Float32Array,
+  look: Look,
 ) {
   const K = kindOf(st),
+    glow = look.glow ?? 1,
     W = Math.ceil((textW(s, st) + PAD * 2) * R),
     H = Math.ceil((1 + PAD * 2) * R),
     n = W * H;
@@ -354,8 +383,10 @@ function stampLayers(
     v = (v - a) / (b - a);
     return v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v);
   };
-  const [r0, g0, b0] = K.red,
-    [r1, g1, b1] = K.amber;
+  const [[r0, g0, b0], [r1, g1, b1]] =
+    look.color && look.color !== "orange"
+      ? TINT[look.color]
+      : [K.red, K.amber];
   for (let i = 0; i < n; i++) {
     const j = i * 4,
       N = 1 + amp * grain[i],
@@ -370,7 +401,7 @@ function stampLayers(
       tc = step(0.4, 0.85, c),
       t = tc * (1 - 0.75 * bright),
       hot = step(0.8, 1.05, c) * (1 - bright),
-      f = Math.min(1, h * 2.1 + veil[i] * 0.1);
+      f = Math.min(1, (h * 2.1 + veil[i] * 0.1) * glow);
     // 光として足す分: 芯は黄みの強い橙、縁は赤、その外はごく薄い赤のもや
     const R_ = r0 * f * (1 - t) + r1 * t,
       G_ = g0 * f * (1 - t) + (g1 + 34 * hot) * t,
@@ -380,14 +411,14 @@ function stampLayers(
     q[j + 1] = (G_ / M) * 255;
     q[j + 2] = (B_ / M) * 255;
     q[j + 3] = M;
-    // 塗る分: 光は白い所には写らず、実物は明るい背景で薄くなる。読めなくならないよう、背景が明るい所にだけ淡い橙を塗る
+    // 塗る分: 光は白い所には写らず、実物は明るい背景で薄くなる。読めなくならないよう、背景が明るい所にだけ淡い色を塗る
     const e = step(0.16, 0.62, halo[i]),
       k = step(0.4, 0.85, lum[i]),
       a = tc * 0.5;
     px[j] = 255 - (255 - (r0 + (r1 - r0) * a)) * 0.65;
     px[j + 1] = 255 - (255 - (g0 + (g1 - g0) * a)) * 0.65;
     px[j + 2] = 255 - (255 - (b0 + (b1 - b0) * a)) * 0.65;
-    px[j + 3] = 255 * Math.max(0.6 * tc, 0.3 * e) * k;
+    px[j + 3] = 255 * Math.max(0.6 * tc, 0.3 * e * Math.min(1, glow)) * k;
   }
   g.putImageData(im, 0, 0);
   lit.getContext("2d")!.putImageData(out, 0, 0);
@@ -400,11 +431,12 @@ export function stampRect(
   s: string,
   st: string,
   pos?: Pos | null,
+  look: Look = {},
 ) {
   const short = Math.min(w, h),
-    m = short * EDGE,
+    m = short * (look.edge ?? EDGE),
     tw = textW(s, st),
-    px = Math.min(short * SIZE, (w - m * 2) / (tw + 0.1));
+    px = Math.min(short * (look.size ?? SIZE), (w - m * 2) / (tw + 0.1));
   const fx = w - m * 2 - tw * px,
     fy = h - m * 2 - px;
   return {
@@ -425,10 +457,11 @@ export function drawStamp(
   s: string,
   style: string,
   pos?: Pos | null,
+  look: Look = {},
 ) {
   if (!s) return;
   const st = normalizeStyle(style);
-  const { tw, px, x, y } = stampRect(w, h, s, st, pos);
+  const { tw, px, x, y } = stampRect(w, h, s, st, pos, look);
   if (px <= 0) return;
   const T = g.getTransform(),
     scale = Math.hypot(T.a, T.b);
@@ -463,7 +496,7 @@ export function drawStamp(
     } catch {}
     return a;
   };
-  const L = stampLayers(s, st, R, real, light);
+  const L = stampLayers(s, st, R, real, light, look);
   g.save();
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = "high";

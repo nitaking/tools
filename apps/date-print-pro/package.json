@@ -1,0 +1,13 @@
+{
+  "name": "date-print-pro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tools/date-stamp": "workspace:*",
+    "@tools/zip": "workspace:*"
+  }
+}

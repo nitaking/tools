@@ -14,6 +14,7 @@ import {
   stampPng as stampPngText,
   stampRect,
 } from "@tools/date-stamp";
+import { ZipTooBigError, makeZip as packZip } from "@tools/zip";
 import { messages } from "./messages";
 
 // 画面の言語は <html lang> で決まる（ビルドで言語ごとの HTML を作る）
@@ -25,6 +26,10 @@ const MSG = messages[LANG];
 const localize = (p) =>
   p.catch((e) => {
     throw e instanceof StampError ? Error(MSG[e.code]) : e;
+  });
+const makeZip = (list) =>
+  packZip(list).catch((e) => {
+    throw e instanceof ZipTooBigError ? Error(MSG.zipTooBig) : e;
   });
 const STYLES = STYLE_IDS.map((v) => [v, MSG.styles[v]]);
 const FMT = FORMATS;
@@ -43,73 +48,6 @@ const drawStamp = (g, w, h, date, fmt, style, pos) =>
 
 const le32 = (u, p) =>
   (u[p] | (u[p + 1] << 8) | (u[p + 2] << 16) | (u[p + 3] << 24)) >>> 0;
-
-/* ---------- ZIP（無圧縮） ---------- */
-const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
-  for (let k = 0; k < 8; k++)
-    n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
-  return n >>> 0;
-});
-async function makeZip(list) {
-  const body = [],
-    dir = [];
-  let at = 0,
-    dirLen = 0;
-  for (const { name, blob, time } of list) {
-    const u = new Uint8Array(await blob.arrayBuffer()),
-      n = new TextEncoder().encode(name),
-      d = new Date(time);
-    let c = ~0;
-    for (let i = 0; i < u.length; i++)
-      c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8);
-    c = ~c >>> 0;
-    const head = (sig, extra) => {
-      const b = new Uint8Array(extra ? 46 : 30),
-        v = new DataView(b.buffer),
-        o = extra ? 2 : 0;
-      v.setUint32(0, sig, true);
-      if (extra) v.setUint16(4, 20, true);
-      v.setUint16(4 + o, 20, true);
-      v.setUint16(6 + o, 0x800, true);
-      v.setUint16(
-        10 + o,
-        (d.getHours() << 11) |
-          (d.getMinutes() << 5) |
-          (d.getSeconds() >> 1),
-        true,
-      );
-      v.setUint16(
-        12 + o,
-        (Math.max(0, d.getFullYear() - 1980) << 9) |
-          ((d.getMonth() + 1) << 5) |
-          d.getDate(),
-        true,
-      );
-      v.setUint32(14 + o, c, true);
-      v.setUint32(18 + o, u.length, true);
-      v.setUint32(22 + o, u.length, true);
-      v.setUint16(26 + o, n.length, true);
-      if (extra) v.setUint32(42, at, true);
-      return b;
-    };
-    dir.push(head(0x02014b50, true), n);
-    dirLen += 46 + n.length;
-    body.push(head(0x04034b50, false), n, blob);
-    at += 30 + n.length + u.length;
-    if (at > 4e9)
-      throw Error(
-        MSG.zipTooBig,
-      );
-  }
-  const e = new Uint8Array(22),
-    v = new DataView(e.buffer);
-  v.setUint32(0, 0x06054b50, true);
-  v.setUint16(8, list.length, true);
-  v.setUint16(10, list.length, true);
-  v.setUint32(12, dirLen, true);
-  v.setUint32(16, at, true);
-  return new Blob([...body, ...dir, e], { type: "application/zip" });
-}
 
 /* ---------- ZIPの読み込み ---------- */
 async function readZip(file) {

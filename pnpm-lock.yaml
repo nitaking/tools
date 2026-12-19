@@ -23,8 +23,22 @@ importers:
       '@tools/date-stamp':
         specifier: workspace:*
         version: link:../../packages/date-stamp
+      '@tools/zip':
+        specifier: workspace:*
+        version: link:../../packages/zip
+
+  apps/date-print-pro:
+    dependencies:
+      '@tools/date-stamp':
+        specifier: workspace:*
+        version: link:../../packages/date-stamp
+      '@tools/zip':
+        specifier: workspace:*
+        version: link:../../packages/zip
 
   packages/date-stamp: {}
+
+  packages/zip: {}
 
 packages:
 
