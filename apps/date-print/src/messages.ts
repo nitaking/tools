@@ -56,6 +56,29 @@ const ja = {
     "dot-yellow": "黄ドット",
   },
 
+  aboutHeading: "実物を測って作った日付",
+  aboutBody: `<p>実際のフィルム写真10枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。手本の日付には、次の特徴が共通していました。</p>
+<ul>
+<li>棒は、角が少し丸い長方形です。</li>
+<li>縁がくっきりしています。</li>
+<li>橙色の日付は、芯が黄色く、縁が橙色です。</li>
+<li>棒や点ごとに、明るさが少しずつ違います。</li>
+<li>明るい背景の上では、日付が薄くなります。</li>
+<li>日付の上にも、フィルムの粒子が乗ります。</li>
+</ul>
+<table>
+<tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
+<tr><th scope="row">字の高さ（写真の短い辺に対する割合）</th><td>2.5〜5%</td><td>3.5%</td></tr>
+<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは7%）</td></tr>
+</table>
+<dl>
+<dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
+<dt>赤セグ</dt><dd>赤い7セグメント表示です。</dd>
+<dt>橙細セグ</dt><dd>線の細い、橙色の7セグメント表示です。</dd>
+<dt>橙ドット</dt><dd>点の集まりで数字を作る、橙色の表示です。</dd>
+<dt>黄ドット</dt><dd>黄色い点で数字を作る表示です。</dd>
+</dl>`,
+
   jpegBroken: "JPEGの構造を読み取れませんでした",
   noteAux: "HDR表示用などの補助画像は引き継げません。",
   noteRgb: "RGBに変換して保存します。",
@@ -206,6 +229,29 @@ const en: typeof ja = {
     "dot-orange": "Orange dot",
     "dot-yellow": "Yellow dot",
   },
+
+  aboutHeading: "Measured from real film photos",
+  aboutBody: `<p>We measured the date stamps in 10 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds. The stamps in these photos had these points in common:</p>
+<ul>
+<li>Each bar is a rectangle with slightly rounded corners.</li>
+<li>The edges are sharp.</li>
+<li>In orange stamps, the core is yellow and the rim is orange.</li>
+<li>Each bar or dot differs a little in brightness.</li>
+<li>Over bright backgrounds, the stamp fades.</li>
+<li>Film grain shows on the digits too.</li>
+</ul>
+<table>
+<tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
+<tr><th scope="row">Digit height, as a share of the photo's short side</th><td>2.5–5%</td><td>3.5%</td></tr>
+<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (7% for orange thin segment)</td></tr>
+</table>
+<dl>
+<dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
+<dt>Red segment</dt><dd>A red 7-segment display.</dd>
+<dt>Orange thin segment</dt><dd>An orange 7-segment display with thin strokes.</dd>
+<dt>Orange dot</dt><dd>An orange display that builds digits from dots.</dd>
+<dt>Yellow dot</dt><dd>A display that builds digits from yellow dots.</dd>
+</dl>`,
 
   jpegBroken: "This page could not read the JPEG structure",
   noteAux: "Extra images, such as the one for HDR display, are not kept.",

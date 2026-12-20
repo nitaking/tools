@@ -28,6 +28,22 @@ The Japanese page writes the date as year, month, day. The English page follows 
 5. To rotate a photo, open it and press "Rotate photo right". Each press turns it 90 degrees clockwise.
 6. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
 
+## How the stamp was made
+
+The stamp is based on measurements of the date stamps in 10 real film photos. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
+
+- Each bar is a rectangle with slightly rounded corners.
+- The edges are sharp.
+- In orange stamps, the core is yellow and the rim is orange.
+- Each bar or dot differs a little in brightness.
+- Over bright backgrounds, the stamp fades.
+- Film grain shows on the digits too.
+
+| Item | Real photos | Date Print |
+|---|---|---|
+| Digit height, as a share of the photo's short side | 2.5–5% | 3.5% |
+| Stroke width of 7-segment digits, as a share of the digit height | 9–21% | 10.5% (7% for orange thin segment) |
+
 ## Supported formats
 
 | Input | Notes |

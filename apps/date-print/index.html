@@ -124,6 +124,35 @@
       #clr2 .btn {
         margin-top: 8px;
       }
+      #about {
+        margin-top: 56px;
+        max-width: 46em;
+        font-size: 15px;
+      }
+      #about h2 {
+        font-size: 22px;
+        margin: 0 0 8px;
+      }
+      #about table {
+        border-collapse: collapse;
+        margin-block: 16px;
+      }
+      #about th,
+      #about td {
+        border-bottom: 1px solid rgb(255 255 255/0.4);
+        padding: 6px 12px 6px 0;
+        text-align: left;
+        vertical-align: top;
+      }
+      #about td:nth-child(2) {
+        white-space: nowrap;
+      }
+      #about dt {
+        font-weight: 700;
+      }
+      #about dd {
+        margin: 0 0 8px;
+      }
       #start {
         display: grid;
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -538,6 +567,10 @@
           </button></span
         >
       </div>
+      <section id="about">
+        <h2>{{aboutHeading}}</h2>
+        {{aboutBody}}
+      </section>
     </main>
     <dialog id="view" aria-label="{{viewLabel}}">
       <div class="vbar">
