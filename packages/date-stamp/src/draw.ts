@@ -100,10 +100,10 @@ const KIND: Record<StampStyle, Kind> = {
     ":": 0.42,
     slant: 0,
     core: 0.012,
-    halo: 0.035,
-    stroke: 0.07,
-    red: [232, 58, 12],
-    amber: [255, 200, 36],
+    halo: 0.05,
+    stroke: 0.09,
+    red: [165, 50, 15],
+    amber: [215, 135, 30],
   },
 };
 export const COLORS = ["orange", "red", "yellow", "white"] as const;

@@ -69,7 +69,7 @@ const ja = {
 <table>
 <tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
 <tr><th scope="row">字の高さ（写真の短い辺に対する割合）</th><td>2.5〜5%</td><td>3.5%</td></tr>
-<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは7%）</td></tr>
+<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは9%）</td></tr>
 </table>
 <dl>
 <dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
@@ -243,7 +243,7 @@ const en: typeof ja = {
 <table>
 <tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
 <tr><th scope="row">Digit height, as a share of the photo's short side</th><td>2.5–5%</td><td>3.5%</td></tr>
-<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (7% for orange thin segment)</td></tr>
+<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (9% for orange thin segment)</td></tr>
 </table>
 <dl>
 <dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
