@@ -26,20 +26,55 @@ const localize = (p) =>
   p.catch((e) => {
     throw e instanceof StampError ? Error(MSG[e.code]) : e;
   });
-const STYLES = STYLE_IDS.map((v) => [v, MSG.styles[v]]);
+// 字と色の組み合わせ。見本を描いたボタンで選ぶ
+const PRESETS = [
+  ["seg", "orange"],
+  ["seg", "red"],
+  ["thin", "orange"],
+  ["dot", "orange"],
+  ["dot", "yellow"],
+];
 const FMT = FORMATS;
 // 年月日の並び。日本語の画面は年月日で固定し、英語の画面はブラウザの地域の並びに合わせる
 const ORDER = LANG !== "en" ? "ymd" : dateOrder(navigator.language);
 const formatDate = (v, f) => formatText(v, f, ORDER);
 const openImage = (file) => localize(openRaw(file));
-const stampFile = (file, date, fmt, style, pos, turn) =>
-  localize(stampFileText(file, formatDate(date, fmt), style, pos, turn));
-const stampPng = (file, date, fmt, style, pos, turn) =>
-  localize(stampPngText(file, formatDate(date, fmt), style, pos, turn));
-const stampOnly = (date, fmt, style) =>
-  stampOnlyText(formatDate(date, fmt), style);
-const drawStamp = (g, w, h, date, fmt, style, pos) =>
-  drawText(g, w, h, formatDate(date, fmt), style, pos);
+const stampFile = (file, date, fmt, style, color, pos, turn) =>
+  localize(
+    stampFileText(file, formatDate(date, fmt), style, pos, turn, {
+      look: { color },
+    }),
+  );
+const stampPng = (file, date, fmt, style, color, pos, turn) =>
+  localize(
+    stampPngText(file, formatDate(date, fmt), style, pos, turn, {
+      look: { color },
+    }),
+  );
+const stampOnly = (date, fmt, style, color) =>
+  stampOnlyText(formatDate(date, fmt), style, { color });
+const drawStamp = (g, w, h, date, fmt, style, color, pos) =>
+  drawText(g, w, h, formatDate(date, fmt), style, pos, { color });
+// 字と色の見本。暗い地の上に、写真と同じ描き方で描く。1 が続くと点の並びに見えるので、1 の無い日付にする
+function drawSample(c, st, color) {
+  const g = c.getContext("2d"),
+    s = formatDate("1998-07-23T00:00", "ymd"),
+    V = 1000,
+    p = { x: 0.5, y: 0.5 },
+    r = stampRect(V, V, s, st, p),
+    k = Math.min((c.width * 0.86) / (r.tw * r.px), (c.height * 0.5) / r.px);
+  g.fillStyle = "#1a1514";
+  g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(
+    k,
+    0,
+    0,
+    k,
+    c.width / 2 - k * (r.x + (r.tw * r.px) / 2),
+    c.height / 2 - k * (r.y + r.px / 2),
+  );
+  drawText(g, V, V, s, st, p, { color });
+}
 
 const le32 = (u, p) =>
   (u[p] | (u[p + 1] << 8) | (u[p + 2] << 16) | (u[p + 3] << 24)) >>> 0;
@@ -191,9 +226,11 @@ async function walk(e, out) {
 {
   const $ = (i) => document.getElementById(i),
     KEY = "date-print-fmt",
-    KEY2 = "date-print-style";
+    KEY2 = "date-print-style",
+    KEY3 = "date-print-color";
   let fmt = "ymd",
-    style = STYLES[0][0],
+    style = PRESETS[0][0],
+    color = PRESETS[0][1],
     items = [],
     busy = "",
     stop = false,
@@ -205,7 +242,9 @@ async function walk(e, out) {
     const v = localStorage.getItem(KEY);
     if (FMT.includes(v)) fmt = v;
     const u = localStorage.getItem(KEY2);
-    if (STYLES.some((x) => x[0] === u)) style = u;
+    if (STYLE_IDS.includes(u)) style = u;
+    const k = localStorage.getItem(KEY3);
+    if (PRESETS.some(([a, b]) => a === style && b === k)) color = k;
   } catch {}
   const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem);
   const p2 = (n) => String(n).padStart(2, "0");
@@ -226,7 +265,7 @@ async function walk(e, out) {
     say(MSG.copying);
     try {
       p = navigator.clipboard.write([
-        new ClipboardItem({ "image/png": stampOnly(date, fmt, style) }),
+        new ClipboardItem({ "image/png": stampOnly(date, fmt, style, color) }),
       ]);
     } catch (e) {
       p = Promise.reject(e);
@@ -273,7 +312,7 @@ async function walk(e, out) {
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(i.pic, 0, 0, c.width, c.height);
-    drawStamp(g, c.width, c.height, i.date, fmt, style, i.pos);
+    drawStamp(g, c.width, c.height, i.date, fmt, style, color, i.pos);
   }
   // 位置を変える。右下はnull（初期位置）として持つ
   function setPos(i, p) {
@@ -621,6 +660,7 @@ async function walk(e, out) {
                 i.date,
                 fmt,
                 style,
+                color,
                 i.pos,
                 i.turn,
               ).catch((e) => {
@@ -727,7 +767,8 @@ async function walk(e, out) {
         v,
       );
     }
-    for (const [v] of STYLES) $("style-" + v).checked = v === style;
+    for (const [s, c] of PRESETS)
+      $(`style-${s}-${c}`).checked = s === style && c === color;
     redraw();
   }
   async function add(list) {
@@ -919,6 +960,7 @@ async function walk(e, out) {
             i.date,
             fmt,
             style,
+            color,
             i.pos,
             i.turn,
           ),
@@ -967,6 +1009,7 @@ async function walk(e, out) {
       const key = [
           fmt,
           style,
+          color,
           ...items.map(
             (i) =>
               `${i.date} ${i.turn}` +
@@ -1024,14 +1067,17 @@ async function walk(e, out) {
     } catch {}
     show();
   };
-  $("style").innerHTML = STYLES.map(
-    ([v, t]) =>
-      `<label><input type="radio" name="style" id="style-${v}" value="${v}"><span>${t}</span></label>`,
-  ).join("");
+  $("style").innerHTML = PRESETS.map(([s, c]) => {
+    const t = MSG.presets[`${s}-${c}`];
+    return `<label title="${t}"><input type="radio" name="style" id="style-${s}-${c}" value="${s} ${c}" aria-label="${t}"><canvas width="216" height="78"></canvas></label>`;
+  }).join("");
+  for (const [s, c] of PRESETS)
+    drawSample($(`style-${s}-${c}`).nextSibling, s, c);
   $("style").onchange = (e) => {
-    style = e.target.value;
+    [style, color] = e.target.value.split(" ");
     try {
       localStorage.setItem(KEY2, style);
+      localStorage.setItem(KEY3, color);
     } catch {}
     show();
   };

@@ -9,7 +9,7 @@ Date Print adds a film-camera-style date stamp to photos. It runs in the browser
 
 - Reads the capture date recorded in each photo and uses it as the stamp. You can change the date for each photo.
 - Stamps any number of photos at once. You can drop photos, folders, or ZIP files.
-- Offers three date formats and three stamp styles: segment, dot, and thin segment.
+- Offers three date formats and five stamp styles: orange segment, red segment, orange thin segment, orange dot, and yellow dot. Each style button shows a small sample drawn with that style.
 - Keeps the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) when saving.
 - Moves the date stamp for each photo. You can apply the same position to all photos.
 - Rotates each photo in 90-degree steps.
