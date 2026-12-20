@@ -26,6 +26,9 @@ interface Kind {
   halo: number;
   // 7セグの線の太さ（字の高さに対する割合）。無ければ 0.145
   stroke?: number;
+  // ドットの横の間隔と、点の大きさの半分（どちらも縦の間隔に対する割合）。無ければ 1 と 0.41
+  pitch?: number;
+  dot?: number;
   red: number[];
   amber: number[];
 }
@@ -50,7 +53,7 @@ const SEG: Record<string, string> = {
 };
 // 5×7ドットの数字（上の行から。1文字5ビット）
 const DOT: Record<string, string> = {
-  0: "elnprhe",
+  0: "ehhhhhe",
   1: "4c4444e",
   2: "eh1248v",
   3: "eh161he",
@@ -78,17 +81,19 @@ const KIND: Record<StampStyle, Kind> = {
     amber: [255, 200, 36],
   },
   dot: {
-    digit: 6 / 7,
-    body: 5 / 7,
+    digit: 4.8 / 7,
+    body: 3.85 / 7,
     gap: 3 / 7,
-    "'": 3 / 7,
+    "'": 2.4 / 7,
     ".": 2 / 7,
     ":": 3 / 7,
     slant: 0,
     core: 0.012,
-    halo: 0.03,
-    red: [236, 74, 8],
-    amber: [255, 194, 12],
+    halo: 0.045,
+    pitch: 0.78,
+    dot: 0.35,
+    red: [215, 85, 10],
+    amber: [245, 185, 30],
   },
   // 90年代のコンパクトカメラに多い、線が細くて傾きのない7セグ
   thin: {
@@ -100,10 +105,10 @@ const KIND: Record<StampStyle, Kind> = {
     ":": 0.42,
     slant: 0,
     core: 0.012,
-    halo: 0.035,
-    stroke: 0.07,
-    red: [232, 58, 12],
-    amber: [255, 200, 36],
+    halo: 0.05,
+    stroke: 0.09,
+    red: [165, 50, 15],
+    amber: [215, 135, 30],
   },
 };
 export const COLORS = ["orange", "red", "yellow", "white"] as const;
@@ -115,22 +120,35 @@ const TINT: Record<Exclude<StampColor, "orange">, number[][]> = {
     [255, 10, 12],
   ],
   yellow: [
-    [225, 205, 45],
-    [255, 226, 130],
+    [140, 135, 45],
+    [255, 245, 175],
   ],
   white: [
     [120, 140, 176],
     [246, 246, 240],
   ],
 };
-const kindOf = (st: string): Kind =>
-  KIND[st as StampStyle] || KIND[STYLES[0]];
+// 色によって形が違うもの。黄のドットの手本は、橙のドットより字が横に広い
+const BY_COLOR: Record<string, Partial<Kind>> = {
+  "dot:yellow": {
+    digit: 6 / 7,
+    body: 5 / 7,
+    "'": 3 / 7,
+    pitch: 1,
+    dot: 0.41,
+    halo: 0.07,
+  },
+};
+const kindOf = (st: string, color?: string): Kind => ({
+  ...(KIND[st as StampStyle] || KIND[STYLES[0]]),
+  ...BY_COLOR[`${st}:${color}`],
+});
 // 知らない種類は最初の種類として扱う
 export const normalizeStyle = (st: string): StampStyle =>
   KIND[st as StampStyle] ? (st as StampStyle) : STYLES[0];
 // 字の並び。空白が2つ続く時の2つ目は「消えている桁」なので、数字と同じ幅を取る
-function layout(s: string, st: string) {
-  const K = kindOf(st),
+function layout(s: string, st: string, color?: string) {
+  const K = kindOf(st, color),
     a: [string, number][] = [];
   let x = 0,
     sp = false,
@@ -148,10 +166,11 @@ function layout(s: string, st: string) {
   }
   return { a, w: last };
 }
-export const textW = (s: string, st: string) => layout(s, st).w;
+export const textW = (s: string, st: string, color?: string) =>
+  layout(s, st, color).w;
 // 字の形を、点や棒ごとの [形, 明るさ] で返す。
 // 実物は LED ごとに明るさが少し違うので、点や棒ごとに明るさをわずかにばらつかせる。同じ日付なら毎回同じになる
-function glyphs(s: string, st: string) {
+function glyphs(s: string, st: string, color?: string) {
   const parts: [Path2D, number][] = [];
   let seed = 0;
   for (const c of s + st)
@@ -167,34 +186,35 @@ function glyphs(s: string, st: string) {
     parts.push([P, 1 - 0.15 * rnd()]);
     return P;
   };
-  if (kindOf(st) === KIND.dot) {
-    // 角の丸い四角の点。q は点の大きさの半分（1マスに対する割合）
+  const K = kindOf(st, color);
+  if (normalizeStyle(st) === "dot") {
+    // 角の丸い四角の点。q は点の大きさの半分、p は横の間隔（1マスに対する割合）
     const u = 1 / 7,
-      q = u * 0.41;
+      q = u * (K.dot ?? 0.41),
+      p = u * (K.pitch ?? 1);
     const sq = (X: number, Y: number) =>
       add().roundRect(X + u / 2 - q, Y + u / 2 - q, q * 2, q * 2, q * 0.35);
-    for (const [c, x] of layout(s, st).a) {
+    for (const [c, x] of layout(s, st, color).a) {
+      // アポストロフィは縦に3つの点（手本どおり）
       if (c === "'") {
         sq(x, 0);
-        sq(x + u, 0);
         sq(x, u);
-        sq(x + u, u);
         sq(x, u * 2);
       } else if (c === ".") sq(x, u * 6);
       else if (c === ":") {
-        sq(x + u * 0.5, u * 2);
-        sq(x + u * 0.5, u * 4);
+        sq(x + p * 0.5, u * 2);
+        sq(x + p * 0.5, u * 4);
       } else
         [...DOT[c]].forEach((v, r) => {
           const b = parseInt(v, 32);
           for (let i = 0; i < 5; i++)
-            if ((b >> (4 - i)) & 1) sq(x + i * u, r * u);
+            if ((b >> (4 - i)) & 1) sq(x + i * p, r * u);
         });
     }
     return parts;
   }
   // 角を少し丸めた長方形の棒。角で隣の棒と離れている
-  const t = kindOf(st).stroke ?? 0.145,
+  const t = K.stroke ?? 0.145,
     r = t / 2,
     W = 0.54,
     d = 0.128;
@@ -211,7 +231,7 @@ function glyphs(s: string, st: string) {
     top = r,
     mid = 0.5,
     bot = 1 - r;
-  for (const [c, x] of layout(s, st).a) {
+  for (const [c, x] of layout(s, st, color).a) {
     const S: Record<string, () => void> = {
       a: () => bar(x + L + d, top, x + R - d, top),
       g: () => bar(x + L + d, mid, x + R - d, mid),
@@ -332,9 +352,9 @@ function stampLayers(
   light: (W: number, H: number) => Float32Array,
   look: Look,
 ) {
-  const K = kindOf(st),
+  const K = kindOf(st, look.color),
     glow = look.glow ?? 1,
-    W = Math.ceil((textW(s, st) + PAD * 2) * R),
+    W = Math.ceil((textW(s, st, look.color) + PAD * 2) * R),
     H = Math.ceil((1 + PAD * 2) * R),
     n = W * H;
   const mk = () => {
@@ -349,7 +369,7 @@ function stampLayers(
   g.setTransform(R, 0, 0, R, PAD * R, PAD * R);
   g.transform(1, 0, -K.slant, 1, K.slant, 0);
   g.fillStyle = "#fff";
-  for (const [P, a] of glyphs(s, st)) {
+  for (const [P, a] of glyphs(s, st, look.color)) {
     g.globalAlpha = a;
     g.fill(P);
   }
@@ -435,7 +455,7 @@ export function stampRect(
 ) {
   const short = Math.min(w, h),
     m = short * (look.edge ?? EDGE),
-    tw = textW(s, st),
+    tw = textW(s, st, look.color),
     px = Math.min(short * (look.size ?? SIZE), (w - m * 2) / (tw + 0.1));
   const fx = w - m * 2 - tw * px,
     fy = h - m * 2 - px;

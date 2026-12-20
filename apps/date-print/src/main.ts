@@ -66,7 +66,7 @@ function drawSample(c, st, color) {
     s = formatDate("1998-07-23T00:00", "ymd"),
     V = 1000,
     p = { x: 0.5, y: 0.5 },
-    r = stampRect(V, V, s, st, p),
+    r = stampRect(V, V, s, st, p, { color }),
     k = Math.min((c.width * 0.92) / (r.tw * r.px), (c.height * 0.62) / r.px);
   g.fillStyle = "#1a1514";
   g.fillRect(0, 0, c.width, c.height);
@@ -373,7 +373,7 @@ async function walk(e, out) {
     const s = formatDate(i.date, fmt),
       r =
         s &&
-        stampRect(i.w, i.h, s, normalizeStyle(style), i.pos);
+        stampRect(i.w, i.h, s, normalizeStyle(style), i.pos, { color });
     return (
       r && {
         ...r,

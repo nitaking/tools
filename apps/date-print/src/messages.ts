@@ -57,7 +57,7 @@ const ja = {
   },
 
   aboutHeading: "実物を測って作った日付",
-  aboutBody: `<p>実際のフィルム写真10枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。手本の日付には、次の特徴が共通していました。</p>
+  aboutBody: `<p>実際のフィルム写真14枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。手本の日付には、次の特徴が共通していました。</p>
 <ul>
 <li>棒は、角が少し丸い長方形です。</li>
 <li>縁がくっきりしています。</li>
@@ -69,7 +69,8 @@ const ja = {
 <table>
 <tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
 <tr><th scope="row">字の高さ（写真の短い辺に対する割合）</th><td>2.5〜5%</td><td>3.5%</td></tr>
-<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは7%）</td></tr>
+<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは9%）</td></tr>
+<tr><th scope="row">ドット表示の字の幅（字の高さに対する割合）</th><td>約48〜71%</td><td>57%（黄ドットは71%）</td></tr>
 </table>
 <dl>
 <dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
@@ -231,7 +232,7 @@ const en: typeof ja = {
   },
 
   aboutHeading: "Measured from real film photos",
-  aboutBody: `<p>We measured the date stamps in 10 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds. The stamps in these photos had these points in common:</p>
+  aboutBody: `<p>We measured the date stamps in 14 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds. The stamps in these photos had these points in common:</p>
 <ul>
 <li>Each bar is a rectangle with slightly rounded corners.</li>
 <li>The edges are sharp.</li>
@@ -243,7 +244,8 @@ const en: typeof ja = {
 <table>
 <tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
 <tr><th scope="row">Digit height, as a share of the photo's short side</th><td>2.5–5%</td><td>3.5%</td></tr>
-<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (7% for orange thin segment)</td></tr>
+<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (9% for orange thin segment)</td></tr>
+<tr><th scope="row">Width of dot digits, as a share of the digit height</th><td>About 48–71%</td><td>57% (71% for yellow dot)</td></tr>
 </table>
 <dl>
 <dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
