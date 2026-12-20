@@ -29,6 +29,8 @@ interface Kind {
   // ドットの横の間隔と、点の大きさの半分（どちらも縦の間隔に対する割合）。無ければ 1 と 0.41
   pitch?: number;
   dot?: number;
+  // 字の外に広く薄く広がる光の強さ。無ければ 0.1
+  veil?: number;
   red: number[];
   amber: number[];
 }
@@ -89,11 +91,12 @@ const KIND: Record<StampStyle, Kind> = {
     ":": 3 / 7,
     slant: 0,
     core: 0.012,
-    halo: 0.045,
+    halo: 0.02,
     pitch: 0.78,
     dot: 0.35,
-    red: [228, 118, 20],
-    amber: [225, 170, 55],
+    veil: 0.5,
+    red: [208, 100, 17],
+    amber: [223, 176, 54],
   },
   // 90年代のコンパクトカメラに多い、線が細くて傾きのない7セグ
   thin: {
@@ -137,7 +140,11 @@ const BY_COLOR: Record<string, Partial<Kind>> = {
     pitch: 1,
     dot: 0.41,
     halo: 0.07,
+    veil: 0.1,
   },
+  // 赤と白のドットには手本が無いので、橙のドットに合わせる前のにじみのまま
+  "dot:red": { halo: 0.045, veil: 0.1 },
+  "dot:white": { halo: 0.045, veil: 0.1 },
 };
 const kindOf = (st: string, color?: string): Kind => ({
   ...(KIND[st as StampStyle] || KIND[STYLES[0]]),
@@ -421,7 +428,7 @@ function stampLayers(
       tc = step(0.4, 0.85, c),
       t = tc * (1 - 0.75 * bright),
       hot = step(0.8, 1.05, c) * (1 - bright),
-      f = Math.min(1, (h * 2.1 + veil[i] * 0.1) * glow);
+      f = Math.min(1, (h * 2.1 + veil[i] * (K.veil ?? 0.1)) * glow);
     // 光として足す分: 芯は黄みの強い橙、縁は赤、その外はごく薄い赤のもや
     const R_ = r0 * f * (1 - t) + r1 * t,
       G_ = g0 * f * (1 - t) + (g1 + 34 * hot) * t,
