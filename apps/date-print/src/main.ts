@@ -14,7 +14,13 @@ import {
   stampPng as stampPngText,
   stampRect,
 } from "@tools/date-stamp";
-import { ZipTooBigError, makeZip as packZip } from "@tools/zip";
+import {
+  ZipReadError,
+  ZipTooBigError,
+  makeZip as packZip,
+  readZip,
+  walk,
+} from "@tools/zip";
 import { messages } from "./messages";
 
 // 画面の言語は <html lang> で決まる（ビルドで言語ごとの HTML を作る）
@@ -31,6 +37,7 @@ const makeZip = (list) =>
   packZip(list).catch((e) => {
     throw e instanceof ZipTooBigError ? Error(MSG.zipTooBig) : e;
   });
+const errorText = (e) => (e instanceof ZipReadError ? MSG[e.code] : e.message);
 // 字と色の組み合わせ。見本を描いたボタンで選ぶ
 const PRESETS = [
   ["seg", "orange"],
@@ -80,85 +87,6 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
     c.height / 2 - k * (r.y + r.px / 2),
   );
   drawText(g, V, V, s, st, p, { color });
-}
-
-const le32 = (u, p) =>
-  (u[p] | (u[p + 1] << 8) | (u[p + 2] << 16) | (u[p + 3] << 24)) >>> 0;
-
-/* ---------- ZIPの読み込み ---------- */
-async function readZip(file) {
-  const tail = new Uint8Array(
-    await file.slice(Math.max(0, file.size - 65557)).arrayBuffer(),
-  );
-  let e = tail.length - 22;
-  while (e >= 0 && le32(tail, e) !== 0x06054b50) e--;
-  if (e < 0) throw Error(MSG.zipBroken);
-  const at = le32(tail, e + 16),
-    len = le32(tail, e + 12);
-  if (at === 0xffffffff)
-    throw Error(MSG.zipHuge);
-  const u = new Uint8Array(await file.slice(at, at + len).arrayBuffer()),
-    u16 = (p) => u[p] | (u[p + 1] << 8),
-    out = [];
-  for (let p = 0; p + 46 <= u.length && le32(u, p) === 0x02014b50;) {
-    const n = u16(p + 28),
-      path = new TextDecoder().decode(u.subarray(p + 46, p + 46 + n)),
-      name = path.split("/").pop();
-    const method = u16(p + 10),
-      size = le32(u, p + 20),
-      head = le32(u, p + 42),
-      t = u16(p + 12),
-      d = u16(p + 14);
-    p += 46 + n + u16(p + 30) + u16(p + 32);
-    if (!name || name[0] === "." || path.startsWith("__MACOSX/"))
-      continue;
-    const time = +new Date(
-      1980 + (d >> 9),
-      ((d >> 5) & 15) - 1,
-      d & 31,
-      t >> 11,
-      (t >> 5) & 63,
-      (t & 31) * 2,
-    );
-    const f = {
-      name,
-      dir: path.slice(0, -name.length),
-      async open() {
-        const h = new Uint8Array(
-            await file.slice(head, head + 30).arrayBuffer(),
-          ),
-          s = head + 30 + (h[26] | (h[27] << 8)) + (h[28] | (h[29] << 8));
-        let b = file.slice(s, s + size);
-        if (method === 8)
-          b = await new Response(
-            b
-              .stream()
-              .pipeThrough(new DecompressionStream("deflate-raw")),
-          ).blob();
-        else if (method) throw Error(MSG.zipMethod);
-        return new File([b], name, { lastModified: time });
-      },
-    };
-    out.push(f);
-  }
-  return out;
-}
-async function walk(e, out) {
-  if (e.isFile) {
-    const file = await new Promise((r, x) => e.file(r, x));
-    out.push({
-      name: file.name,
-      dir: e.fullPath.slice(1, -e.name.length),
-      open: async () => file,
-    });
-  } else {
-    const rd = e.createReader();
-    for (
-      let b;
-      (b = await new Promise((r, x) => rd.readEntries(r, x))).length;
-    )
-      for (const c of b) if (c.name[0] !== ".") await walk(c, out);
-  }
 }
 
 /* ---------- 画面 ---------- */
@@ -805,7 +733,7 @@ async function walk(e, out) {
       try {
         todo.push(...(await readZip(await f.open())));
       } catch (e) {
-        bad.push(MSG.fileError(f.name, e.message));
+        bad.push(MSG.fileError(f.name, errorText(e)));
       }
     }
     const ok = todo.filter((f) =>
@@ -875,7 +803,7 @@ async function walk(e, out) {
         $("count").textContent = MSG.count(items.length);
         io.observe(it.tile);
       } catch (e) {
-        bad.push(MSG.fileError(f.name, e.message));
+        bad.push(MSG.fileError(f.name, errorText(e)));
       }
     }
     if (heic)

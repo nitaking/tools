@@ -27,7 +27,7 @@ apps/
   date-print-pro/     Same layout as date-print
 packages/
   date-stamp/         Shared code: reads the capture date, formats it, draws the stamp, and exports the photo
-  zip/                Shared code: writes a ZIP file
+  zip/                Shared code: reads and writes ZIP files, and reads dropped folders
 public/
   _headers            Response headers (Content-Security-Policy, etc.)
   home/               Screenshots shown in the list of tools
