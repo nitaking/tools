@@ -96,7 +96,7 @@ const KIND: Record<StampStyle, Kind> = {
     dot: 0.35,
     veil: 0.5,
     red: [208, 100, 17],
-    amber: [223, 167, 53],
+    amber: [223, 176, 54],
   },
   // 90年代のコンパクトカメラに多い、線が細くて傾きのない7セグ
   thin: {
