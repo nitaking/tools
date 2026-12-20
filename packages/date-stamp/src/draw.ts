@@ -120,8 +120,8 @@ const TINT: Record<Exclude<StampColor, "orange">, number[][]> = {
     [255, 10, 12],
   ],
   yellow: [
-    [225, 205, 45],
-    [255, 226, 130],
+    [140, 135, 45],
+    [255, 245, 175],
   ],
   white: [
     [120, 140, 176],
@@ -136,7 +136,7 @@ const BY_COLOR: Record<string, Partial<Kind>> = {
     "'": 3 / 7,
     pitch: 1,
     dot: 0.41,
-    halo: 0.03,
+    halo: 0.07,
   },
 };
 const kindOf = (st: string, color?: string): Kind => ({
