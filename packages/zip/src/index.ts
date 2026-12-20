@@ -1,3 +1,5 @@
+export { ZipReadError, readZip, walk, type FileEntry } from "./read";
+
 /* ---------- ZIP（無圧縮） ---------- */
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++)

@@ -269,6 +269,11 @@
         width: 128px;
         height: 72px;
       }
+      #looks span {
+        display: block;
+        font-size: 12px;
+        line-height: 22px;
+      }
       #end {
         display: grid;
         grid-template-columns: auto auto;
@@ -286,28 +291,52 @@
         color: #c4c4c4;
         font-size: 12px;
       }
-      #msg {
+      #toast {
         position: absolute;
         left: 0;
         bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
         max-width: min(440px, 100%);
-        max-height: 8em;
-        overflow: auto;
-        margin: 0;
         padding: 8px 12px;
         border-radius: 4px;
         background: var(--panel);
+      }
+      #msg {
+        flex: 1;
+        max-height: 8em;
+        overflow: auto;
+        margin: 0;
         white-space: pre-line;
         overflow-wrap: anywhere;
       }
-      #msg:empty {
-        display: none;
+      #bar {
+        flex: 0 0 100%;
+        width: 240px;
+        height: 4px;
+        border: 0;
+        appearance: none;
+        background: var(--field);
+      }
+      #bar::-webkit-progress-bar {
+        background: var(--field);
+      }
+      #bar::-webkit-progress-value {
+        background: #e4e4e4;
+      }
+      #bar::-moz-progress-bar {
+        background: #e4e4e4;
       }
       .seg {
         display: flex;
         gap: 2px;
       }
       #zoom {
+        flex: none;
+      }
+      #zoom label {
         flex: none;
       }
       .seg label {
@@ -344,7 +373,7 @@
         z-index: 2;
         top: 48px;
         right: 16px;
-        bottom: 124px;
+        bottom: 146px;
         width: min(328px, calc(100vw - 32px));
         overflow: auto;
         border-radius: 6px;
@@ -405,6 +434,10 @@
         font-size: 12px;
       }
       @media (max-width: 720px) {
+        header {
+          flex-wrap: wrap;
+          padding-block: 8px;
+        }
         #info {
           visibility: hidden;
         }
@@ -433,19 +466,25 @@
     <header>
       <h1>{{title}}</h1>
       <span id="info"></span>
+      <button id="useAll" type="button" hidden>{{useAll}}</button>
+      <button id="turn" type="button" hidden>{{turn}}</button>
       <div class="seg" id="zoom">
         <label><input type="radio" name="zoom" value="fit" checked />{{fit}}</label>
         <label><input type="radio" name="zoom" value="actual" />{{actual}}</label>
       </div>
       <a href="{{otherPath}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{otherLabel}}</a>
     </header>
-    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.zip,application/zip" multiple hidden />
     <main>
       <canvas id="view" role="img" aria-label="{{previewLabel}}"></canvas>
       <div id="box" role="group" tabindex="0" aria-label="{{box}}" hidden>
         <i data-c="0 0"></i><i data-c="1 0"></i><i data-c="0 1"></i><i data-c="1 1"></i>
       </div>
-      <p id="msg" role="status"></p>
+      <div id="toast" hidden>
+        <p id="msg" role="status"></p>
+        <button id="undo" type="button" hidden>{{undo}}</button>
+        <progress id="bar" aria-label="{{progress}}" hidden></progress>
+      </div>
     </main>
     <div id="strip" hidden>
       <ul id="list" aria-label="{{listLabel}}"></ul>

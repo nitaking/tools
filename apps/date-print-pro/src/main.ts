@@ -8,6 +8,7 @@ import {
   fitSize,
   formatDate,
   openImage,
+  rotation,
   stampFile,
   stampRect,
   type DateFormat,
@@ -16,8 +17,16 @@ import {
   type StampColor,
   type StampStyle,
 } from "@tools/date-stamp";
-import { ZipTooBigError, makeZip } from "@tools/zip";
+import {
+  ZipReadError,
+  ZipTooBigError,
+  makeZip,
+  readZip,
+  walk,
+  type FileEntry,
+} from "@tools/zip";
 import { messages } from "./messages";
+import { dropFiles, putFile, putList, readAll, type Kept } from "./store";
 
 const LANG = document.documentElement.lang === "en" ? "en" : "ja";
 const MSG = messages[LANG];
@@ -27,18 +36,26 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
 const input = (id: string) => $<HTMLInputElement>(id);
 
 interface Photo {
+  id: string;
   file: File;
+  // 入っていたフォルダ。ZIP に書き出す時に同じ形に並べる
+  dir: string;
   im: Pick<OpenedImage, "mime" | "notes" | "exif">;
   // "2026-08-15T14:30" の形
   date: string;
   noDate: boolean;
-  // 見た目の向きでの幅と高さ
+  // 回した後の、見た目の向きでの幅と高さ
   w: number;
   h: number;
+  // 右へ90度ずつ回した回数（0〜3）
+  turn: number;
+  // この写真だけの日付の位置（%）。null なら設定の位置を使う
+  pos: { x: number; y: number } | null;
   // 最初から見せておく写真。一覧にも書き出しにも入らない
   sample: boolean;
   row: HTMLLIElement;
   check: HTMLInputElement;
+  thumb: HTMLCanvasElement;
 }
 
 /* ---------- 設定（プリセットに入る値） ---------- */
@@ -61,15 +78,28 @@ const DEFAULTS = {
 type Settings = typeof DEFAULTS;
 const NUMBERS = ["size", "edge", "x", "y", "glow", "quality", "longEdge"] as const;
 const CHECKS = ["keepQuality", "keepSize", "dropGps"] as const;
+const KEY_SET = "date-print-pro-settings";
 let set: Settings = { ...DEFAULTS };
+try {
+  set = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY_SET) || "{}") };
+} catch {
+  /* 保存領域を使えない時は、初期の設定で動かす */
+}
 
+// 計算の誤差だけの違いは、同じ位置とみなす
+const same = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6;
 const look = (): Look => ({
   size: set.size / 100,
   edge: set.edge / 100,
   color: set.color,
   glow: set.glow / 100,
 });
-const pos = () => ({ x: set.x / 100, y: set.y / 100 });
+const place = (p = current) => p?.pos ?? { x: set.x, y: set.y };
+const pos = (p = current) => {
+  const { x, y } = place(p);
+  return { x: x / 100, y: y / 100 };
+};
 const longEdge = () => (set.keepSize ? undefined : set.longEdge);
 const textOf = (p: Photo) => formatDate(p.date, set.format, ORDER);
 
@@ -86,20 +116,30 @@ const LOOKS: [StampStyle, StampColor][] = [
 const photos: Photo[] = [];
 let current: Photo | undefined,
   bitmap: ImageBitmap | undefined,
-  busy = false;
+  busy: "" | "add" | "save" = "",
+  stop = false;
 const checked = () => photos.filter((p) => p.check.checked);
 let sayTimer = 0;
 // brief は、読み落としても困らない知らせ。数秒で消す
-const say = (text: string, brief = false) => {
+// at は進み具合（0〜1）、undo は「元に戻す」の処理
+const say = (
+  text: string,
+  { brief, at, undo }: { brief?: boolean; at?: number; undo?: () => void } = {},
+) => {
   clearTimeout(sayTimer);
   $("msg").textContent = text;
-  if (brief) sayTimer = setTimeout(say, 4000, "");
+  $("toast").hidden = !text;
+  $("bar").hidden = at === undefined;
+  $<HTMLProgressElement>("bar").value = at ?? 0;
+  $("undo").hidden = !undo;
+  $("undo").onclick = undo ?? null;
+  if (brief || undo) sayTimer = setTimeout(say, undo ? 10000 : 4000, "");
 };
 const errorText = (e: unknown) =>
   e instanceof StampError
     ? MSG[e.code]
-    : e instanceof ZipTooBigError
-      ? MSG.zipTooBig
+    : e instanceof ZipReadError
+      ? MSG[e.code]
       : MSG.cantLoad;
 
 /* ---------- プレビュー ---------- */
@@ -114,6 +154,18 @@ let actual = false,
 const box = $("box");
 const rect = () =>
   stampRect(current!.w, current!.h, textOf(current!), set.style, pos(), look());
+
+// 写真を、回した向きで (0, 0) から (w, h) に描く
+function drawPhoto(g: CanvasRenderingContext2D, b: CanvasImageSource, p: Photo) {
+  const odd = p.turn % 2 === 1,
+    w = odd ? p.h : p.w,
+    h = odd ? p.w : p.h,
+    m = rotation(p.turn, w, h);
+  g.save();
+  g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+  g.drawImage(b, 0, 0, w, h);
+  g.restore();
+}
 
 // 日付をつかむ枠を、いまの日付に重ねる
 function placeBox() {
@@ -154,7 +206,7 @@ function draw() {
   const g = view.getContext("2d")!;
   g.imageSmoothingQuality = "high";
   g.setTransform(k, 0, 0, k, ox, oy);
-  g.drawImage(bitmap, 0, 0, w, h);
+  drawPhoto(g, bitmap, current);
   g.beginPath();
   g.rect(0, 0, w, h);
   g.clip();
@@ -284,21 +336,24 @@ function drawLooks() {
       // 写真の外が見えない範囲で、日付を中央に置く
       x = clamp(r.x + (r.tw * r.px) / 2 - c.width / k / 2, 0, w - c.width / k),
       y = clamp(r.y + r.px / 2 - c.height / k / 2, 0, h - c.height / k);
+    g.resetTransform();
+    g.clearRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, -x * k, -y * k);
     g.imageSmoothingQuality = "high";
-    g.drawImage(bitmap, 0, 0, w, h);
+    drawPhoto(g, bitmap, current);
     drawStamp(g, w, h, textOf(current), style, pos(), l);
     b.ariaPressed = String(style === set.style && color === set.color);
   }
 }
 for (const [style, color] of LOOKS) {
   const b = document.createElement("button"),
-    c = document.createElement("canvas");
+    c = document.createElement("canvas"),
+    name = document.createElement("span");
+  name.textContent = MSG.lookNames[`${style}-${color}`];
   c.width = 256;
   c.height = 144;
   b.type = "button";
-  b.title = b.ariaLabel = `${MSG.styles[style]} / ${MSG.colors[color]}`;
-  b.append(c);
+  b.append(c, name);
   b.onclick = () => change({ style, color });
   $("looks").append(b);
 }
@@ -311,6 +366,7 @@ async function show(p: Photo | undefined) {
     q.row.querySelector("button")!.setAttribute("aria-current", String(q === p));
   input("date").disabled = !p;
   input("date").value = p?.date ?? "";
+  sync();
   if (!p) return;
   try {
     const b = await createImageBitmap(p.file);
@@ -330,19 +386,54 @@ function update() {
     has = photos.length > 0;
   $("strip").hidden = $("save").hidden = !has;
   $("sample").hidden = $("pick").hidden = has;
-  $("save").textContent = MSG.save(n);
-  input("save").disabled = input("shift").disabled = input("remove").disabled =
-    busy || !n;
-  input("all").disabled = busy || n === photos.length;
-  input("none").disabled = busy || !n;
-  input("add").disabled = input("pick").disabled = busy;
+  $("save").textContent = busy === "save" ? MSG.stop : MSG.save(n);
+  input("save").disabled = busy === "save" ? stop : !!busy || !n;
+  input("shift").disabled = input("remove").disabled =
+    !!busy || !n;
+  input("all").disabled = !!busy || n === photos.length;
+  input("none").disabled = !!busy || !n;
+  input("add").disabled = input("pick").disabled = !!busy;
+  sync();
+  keep();
+}
+
+// 写真ごとの値をブラウザに残す。続けて変えた時は、最後の値だけ書く
+let keepTimer = 0,
+  restored = false;
+function keep() {
+  if (!restored) return;
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY_SET, JSON.stringify(set));
+    } catch {
+      /* 保存領域を使えない時は残さない */
+    }
+    putList(
+      photos.map(({ id, date, noDate, pos, turn, check }) => ({
+        id,
+        date,
+        noDate,
+        pos,
+        turn,
+        checked: check.checked,
+      })),
+    ).catch(() => {});
+  }, 300);
+}
+// 残せなかった写真があれば false
+async function store(list: Photo[]) {
+  let ok = true;
+  for (const { id, file, dir } of list)
+    await putFile(id, { file, dir }).catch(() => (ok = false));
+  return ok;
 }
 
 const two = (n: number) => String(n).padStart(2, "0");
 const stamp = (d: Date) =>
   `${String(d.getFullYear()).padStart(4, "0")}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
 
-async function load(file: File, sample = false): Promise<Photo> {
+async function load(file: File, dir = "", sample = false): Promise<Photo> {
   const { mime, notes, exif } = await openImage(file);
   let b: ImageBitmap;
   try {
@@ -373,7 +464,9 @@ async function load(file: File, sample = false): Promise<Photo> {
   check.ariaLabel = MSG.select(file.name);
   row.append(open, check);
   const p: Photo = {
+    id: crypto.randomUUID(),
     file,
+    dir,
     im: { mime, notes, exif },
     date:
       noDate || !m
@@ -383,37 +476,113 @@ async function load(file: File, sample = false): Promise<Photo> {
     sample,
     w,
     h,
+    turn: 0,
+    pos: null,
     row,
     check,
+    thumb: c,
   };
   open.onclick = () => void show(p);
   check.onchange = update;
   return p;
 }
 
-async function addFiles(files: File[]) {
+// 右へ90度ずつ n 回まわす
+function rotate(p: Photo, n: number) {
+  const c = document.createElement("canvas"),
+    { width: w, height: h } = p.thumb,
+    odd = n % 2 === 1;
+  c.width = odd ? h : w;
+  c.height = odd ? w : h;
+  const g = c.getContext("2d")!;
+  g.setTransform(rotation(n, w, h));
+  g.drawImage(p.thumb, 0, 0);
+  p.thumb.replaceWith(c);
+  p.thumb = c;
+  p.turn = (p.turn + n) % 4;
+  if (odd) [p.w, p.h] = [p.h, p.w];
+}
+$("turn").onclick = () => {
+  if (!current) return;
+  rotate(current, 1);
+  if (actual) centerOnStamp();
+  redraw();
+  keep();
+};
+// いまの写真の位置を設定の位置にして、すべての写真をそれに合わせる
+$("useAll").onclick = () => {
+  const at = place();
+  for (const p of photos) p.pos = null;
+  change(at, true);
+  say(MSG.aligned(photos.length), { brief: true });
+};
+
+type Incoming = FileEntry & { kept?: Kept };
+async function addFiles(files: Incoming[]) {
   if (busy || !files.length) return;
-  busy = true;
+  busy = "add";
   update();
-  const errors: string[] = [];
-  for (const [i, file] of files.entries()) {
-    say(MSG.loading(i + 1, files.length));
+  const errors: string[] = [],
+    found: Incoming[] = [],
+    fresh: Photo[] = [];
+  let heic = 0,
+    other = 0;
+  for (const f of files) {
+    if (!/\.zip$/i.test(f.name)) {
+      found.push(f);
+      continue;
+    }
+    say(MSG.loadingZip);
     try {
-      const p = await load(file);
+      found.push(...(await readZip(await f.open())));
+    } catch (e) {
+      errors.push(
+        MSG.error(f.name, e instanceof ZipReadError ? MSG[e.code] : MSG.zipBroken),
+      );
+    }
+  }
+  const list = found.filter((f) => {
+    if (/\.(jpe?g|png|webp)$/i.test(f.name)) return true;
+    if (/\.hei[cf]$/i.test(f.name)) heic++;
+    else other++;
+    return false;
+  });
+  // 前回の写真は、前回の並びのまま戻す
+  if (!list[0]?.kept)
+    list.sort((a, b) =>
+      (a.dir + a.name).localeCompare(b.dir + b.name, LANG, { numeric: true }),
+    );
+  for (const [i, f] of list.entries()) {
+    say(MSG.loading(i + 1, list.length), { at: i / list.length });
+    try {
+      const p = await load(await f.open(), f.dir);
+      if (f.kept) {
+        const { id, date, noDate, pos, turn, checked } = f.kept;
+        Object.assign(p, { id, date, noDate, pos });
+        if (turn) rotate(p, turn);
+        p.check.checked = checked;
+      } else fresh.push(p);
       photos.push(p);
       $("list").append(p.row);
       if (!current || current.sample) void show(p);
     } catch (e) {
-      errors.push(MSG.error(file.name, errorText(e)));
+      errors.push(MSG.error(f.name, errorText(e)));
     }
   }
-  busy = false;
+  if (heic) errors.push(MSG.heicSkipped(heic));
+  if (other) errors.push(MSG.otherSkipped(other));
+  if (!list.length && !errors.length) errors.push(MSG.noneFound);
+  busy = "";
   say(errors.join("\n"));
   update();
+  if (!(await store(fresh)))
+    say([...errors, MSG.willVanish].join("\n"));
 }
+const entries = (files: Iterable<File>): FileEntry[] =>
+  [...files].map((f) => ({ name: f.name, dir: "", open: async () => f }));
 
 input("file").onchange = () => {
-  void addFiles([...(input("file").files ?? [])]);
+  void addFiles(entries(input("file").files ?? []));
   input("file").value = "";
 };
 $("add").onclick = $("pick").onclick = () => input("file").click();
@@ -422,12 +591,27 @@ $("all").onclick = $("none").onclick = (e) => {
   update();
 };
 $("remove").onclick = () => {
-  for (const p of checked()) {
+  const list = checked(),
+    at = list.map((p) => photos.indexOf(p)),
+    ids = list.map((p) => p.id);
+  for (const p of list) {
     photos.splice(photos.indexOf(p), 1);
     p.row.remove();
   }
   if (current && !photos.includes(current)) void show(photos[0] ?? sample);
   update();
+  dropFiles(ids).catch(() => {});
+  say(MSG.removed(list.length), {
+    undo: () => {
+      if (busy) return;
+      list.forEach((p, i) => photos.splice(at[i], 0, p));
+      $("list").replaceChildren(...photos.map((p) => p.row));
+      if (!current || current.sample) void show(list[0]);
+      say("");
+      update();
+      void store(list).then((ok) => ok || say(MSG.willVanish));
+    },
+  });
 };
 addEventListener("dragover", (e) => {
   e.preventDefault();
@@ -439,7 +623,30 @@ addEventListener("dragleave", (e) => {
 addEventListener("drop", (e) => {
   e.preventDefault();
   document.body.classList.remove("over");
-  void addFiles([...(e.dataTransfer?.files ?? [])]);
+  if (e.dataTransfer) void dropped(e.dataTransfer);
+});
+async function dropped(dt: DataTransfer) {
+  // どちらも、最初に待つ前に取り出さないと空になる
+  const files = entries(dt.files),
+    items = [...dt.items]
+      .map((i) => i.webkitGetAsEntry())
+      .filter((i) => !!i);
+  if (busy) return;
+  if (!items.some((i) => i.isDirectory)) return addFiles(files);
+  const out: FileEntry[] = [];
+  try {
+    for (const i of items) await walk(i, out);
+  } catch {
+    return say(MSG.folderFailed);
+  }
+  if (out.length) return addFiles(out);
+  say(MSG.noneFound);
+}
+addEventListener("paste", (e) => {
+  const files = e.clipboardData?.files;
+  if (!files?.length) return;
+  e.preventDefault();
+  void addFiles(entries(files));
 });
 
 /* ---------- 日時 ---------- */
@@ -450,6 +657,7 @@ input("date").onchange = () => {
     current.noDate = false;
   } else input("date").value = current.date;
   redraw();
+  keep();
 };
 $("shift").onclick = () => {
   const min =
@@ -465,8 +673,9 @@ $("shift").onclick = () => {
   }
   input("hours").value = input("minutes").value = "0";
   if (current) input("date").value = current.date;
-  say(MSG.shifted(list.length), true);
+  say(MSG.shifted(list.length), { brief: true });
   redraw();
+  keep();
 };
 
 /* ---------- 設定の欄 ---------- */
@@ -493,26 +702,39 @@ const slider = (id: string) =>
 
 // 設定の値を画面の欄に写す
 function sync() {
+  const v = { ...set, ...place() };
   $<HTMLSelectElement>("format").value = set.format;
   $<HTMLSelectElement>("style").value = set.style;
   for (const r of $("color").querySelectorAll("input")) r.checked = r.value === set.color;
   for (const id of NUMBERS) {
     // 入力の途中の欄は書き換えない
     if (document.activeElement !== input(id))
-      input(id).value = String(Math.round(set[id] * 10) / 10);
+      input(id).value = String(Math.round(v[id] * 10) / 10);
     const s = slider(id);
-    if (s) s.value = String(set[id]);
+    if (s) s.value = String(v[id]);
   }
   for (const id of CHECKS) input(id).checked = set[id];
   $("qrow").hidden = set.keepQuality;
   $("lrow").hidden = set.keepSize;
+  $("turn").hidden = !current || current.sample;
+  $("useAll").hidden = photos.length < 2;
+  // すべての写真が、もういまの写真と同じ位置にある
+  input("useAll").disabled = photos.every((p) => same(place(p), v));
 }
-function change(v: Partial<Settings>) {
+// 位置は、いまの写真だけを動かす。all の時とサンプル写真の時は、設定の位置を変える
+function change({ x, y, ...v }: Partial<Settings>, all = false) {
+  if (x !== undefined || y !== undefined) {
+    const old = place(),
+      at = { x: x ?? old.x, y: y ?? old.y };
+    if (all || !current || current.sample) set = { ...set, ...at };
+    else if (!same(at, old)) current.pos = at;
+  }
   set = { ...set, ...v };
   $<HTMLSelectElement>("preset").value = "";
   input("pdel").disabled = true;
   sync();
   redraw();
+  keep();
 }
 
 for (const f of FORMATS)
@@ -531,7 +753,7 @@ for (const id of NUMBERS) {
   n.onchange = () => {
     const v = n.valueAsNumber;
     if (!Number.isNaN(v)) change({ [id]: Math.min(+n.max, Math.max(+n.min, v)) });
-    n.value = String(set[id]);
+    n.value = String({ ...set, ...place() }[id]);
   };
   if (s) {
     s.min = n.min;
@@ -544,7 +766,9 @@ for (const id of CHECKS)
   input(id).onchange = () => change({ [id]: input(id).checked });
 
 /* ---------- プリセット ---------- */
-const KEY = "date-print-pro-presets";
+const KEY = "date-print-pro-presets",
+  // 付ける名前は前後の空白を除くので、重ならない
+  INITIAL = " ";
 let presets: Record<string, Settings> = {};
 try {
   presets = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -555,10 +779,11 @@ function listPresets(name = "") {
   const s = $<HTMLSelectElement>("preset");
   s.replaceChildren(
     new Option(MSG.presetNone, ""),
+    new Option(MSG.presetInitial, INITIAL),
     ...Object.keys(presets).map((n) => new Option(n, n)),
   );
   s.value = name;
-  input("pdel").disabled = !name;
+  input("pdel").disabled = !name.trim();
 }
 function storePresets() {
   try {
@@ -570,13 +795,14 @@ function storePresets() {
 $("preset").onchange = () => {
   const name = $<HTMLSelectElement>("preset").value;
   if (!name) return listPresets();
-  change({ ...DEFAULTS, ...presets[name] });
+  for (const p of photos) p.pos = null;
+  change({ ...DEFAULTS, ...presets[name] }, true);
   listPresets(name);
 };
 $("psave").onclick = () => {
   const name = input("pname").value.trim();
   if (!name) return input("pname").focus();
-  presets = { ...presets, [name]: set };
+  presets = { ...presets, [name]: { ...set, ...place() } };
   storePresets();
   listPresets(name);
   input("pname").value = "";
@@ -596,6 +822,11 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
 }
 $("save").onclick = async () => {
+  if (busy === "save") {
+    stop = true;
+    say(MSG.stopping);
+    return update();
+  }
   const list = checked(),
     opt = {
       look: look(),
@@ -604,22 +835,29 @@ $("save").onclick = async () => {
       dropGps: set.dropGps,
     },
     { style } = set,
-    where = pos(),
-    jobs = list.map((p) => ({ file: p.file, text: textOf(p) }));
-  busy = true;
+    jobs = list.map((p) => ({
+      file: p.file,
+      dir: p.dir,
+      text: textOf(p),
+      where: pos(p),
+      turn: p.turn,
+    }));
+  busy = "save";
+  stop = false;
   update();
   const out: { name: string; blob: Blob; time: number }[] = [],
     used = new Set<string>(),
     errors: string[] = [];
   try {
-    for (const [i, { file, text }] of jobs.entries()) {
-      say(MSG.saving(i + 1, jobs.length));
+    for (const [i, { file, dir, text, where, turn }] of jobs.entries()) {
+      if (stop) break;
+      say(MSG.saving(i + 1, jobs.length), { at: i / jobs.length });
       try {
-        const blob = await stampFile(file, text, style, where, 0, opt),
+        const blob = await stampFile(file, text, style, where, turn, opt),
           [, base, ext] = /^(.*?)(\.[^.]*)?$/s.exec(file.name)!;
-        let name = `${base}-date${ext ?? ""}`;
+        let name = `${dir}${base}-date${ext ?? ""}`;
         for (let n = 2; used.has(name.toLowerCase()); n++)
-          name = `${base}-date-${n}${ext ?? ""}`;
+          name = `${dir}${base}-date-${n}${ext ?? ""}`;
         used.add(name.toLowerCase());
         out.push({ name, blob, time: file.lastModified });
       } catch (e) {
@@ -628,14 +866,18 @@ $("save").onclick = async () => {
         );
       }
     }
-    if (out.length === 1) download(out[0].blob, out[0].name);
-    else if (out.length) download(await makeZip(out), "date-print-pro.zip");
-    if (out.length) errors.unshift(MSG.saved(out.length));
+    const zip = !stop && out.length > 1 ? await makeZip(out) : undefined;
+    if (!stop && out.length) {
+      if (zip) download(zip, "date-print-pro.zip");
+      else download(out[0].blob, out[0].name.split("/").pop()!);
+      errors.unshift(MSG.saved(out.length));
+    }
   } catch (e) {
     errors.push(e instanceof ZipTooBigError ? MSG.zipTooBig : MSG.cantExport);
   }
-  busy = false;
-  say(errors.join("\n"), errors.join() === MSG.saved(jobs.length));
+  busy = "";
+  if (stop) say(MSG.stopped, { brief: true });
+  else say(errors.join("\n"), { brief: errors.join() === MSG.saved(jobs.length) });
   update();
 };
 
@@ -658,7 +900,7 @@ async function showSample() {
     const res = await fetch("/date-print/demo.jpg");
     if (!res.ok) return;
     // 日付は今日にする
-    sample = await load(new File([await res.blob()], "sample.jpg"), true);
+    sample = await load(new File([await res.blob()], "sample.jpg"), "", true);
     sample.date = stamp(new Date());
     if (!current) void show(sample);
   } catch {
@@ -667,7 +909,13 @@ async function showSample() {
 }
 
 new ResizeObserver(redraw).observe(view);
-sync();
 listPresets();
 update();
-void showSample();
+void (async () => {
+  const kept = await readAll().catch(() => []);
+  restored = true;
+  await addFiles(
+    kept.map((k) => ({ name: k.file.name, dir: k.dir, open: async () => k.file, kept: k })),
+  );
+  await showSample();
+})();

@@ -8,6 +8,9 @@ Date Print Pro adds a film-camera-style date stamp to photos. You place the stam
 ## What it does
 
 - Moves the stamp when you drag it, and resizes it when you drag a corner. The arrow keys and the + and - keys also work.
+- Opens photos, folders, and ZIP files that you drop, and photos that you paste.
+- Keeps a stamp position for each photo. One click uses the current position for all photos.
+- Rotates a photo by 90 degrees.
 - Shows six looks on your own photo. Click one to use it.
 - Sets the date format, digits, color, height, margin, position, and glow in "Details".
 - Shows the photo at 100%, at the size it will be exported. Drag to move around. JPEG and WebP compression is not part of the preview.
@@ -15,15 +18,16 @@ Date Print Pro adds a film-camera-style date stamp to photos. You place the stam
 - Exports with the quality and the long side you choose. By default it matches the original quality and keeps the original size.
 - Removes GPS coordinates from EXIF and XMP when you turn that on. Place names written in other fields, such as a city in IPTC, stay.
 - Saves the settings as named presets in the browser's local storage.
+- Keeps the loaded photos and the settings in the browser, so they remain after a reload.
 
-The stamp settings and the export settings apply to all photos. The date belongs to each photo.
+The look and the export settings apply to all photos. The date, the position, and the rotation belong to each photo.
 
 ## Limits
 
-- Reads JPEG, PNG, and WebP files. It does not open folders or ZIP files.
-- Loaded photos are gone after a reload. Presets stay.
+- Reads JPEG, PNG, and WebP files.
+- If the browser's storage is full, some photos are gone after a reload. The page tells you when this happens.
 - When the photo is resized, the pixel dimensions recorded in EXIF are not updated.
 
 ## Privacy
 
-Photos are processed in the browser and never uploaded. The site counts page views with Cloudflare Web Analytics, which uses no cookies.
+Photos are processed in the browser and never uploaded. The browser keeps a copy of the loaded photos until you remove them from the list. The site counts page views with Cloudflare Web Analytics, which uses no cookies.
