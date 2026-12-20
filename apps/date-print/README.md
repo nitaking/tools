@@ -14,6 +14,7 @@ Date Print adds a film-camera-style date stamp to photos. It runs in the browser
 - Moves the date stamp for each photo. You can apply the same position to all photos.
 - Rotates each photo in 90-degree steps.
 - Copies the stamped photo, or only the date stamp as a transparent PNG, to the clipboard.
+- Puts removed photos back with "Undo".
 - Keeps the loaded photos, dates, stamp positions, and rotation after a reload.
 - Shows the camera model, image size, format, file size, and quality of each photo.
 
@@ -23,10 +24,11 @@ The Japanese page writes the date as year, month, day. The English page follows 
 
 1. Open the page and drop your photos on it. You can also press "Choose photos", or paste a copied photo with Ctrl+V (⌘+V on Mac).
 2. Check the date under each photo, and change it if you need to.
-3. Choose the date format and the stamp style in the bar at the bottom.
-4. To move a date stamp, open the photo. Move the stamp in fixed steps with the arrow buttons or the arrow keys, or send it to a corner. "Use this position for all photos" applies the position to every photo.
+3. Choose the stamp style and the date format in the panel on the right. On a narrow screen, the panel is at the bottom.
+4. To move a date stamp, open the photo. Drag the stamp, move it in fixed steps with the arrow buttons or the arrow keys, or send it to a corner. "Use this position for all photos" applies the position to every photo.
 5. To rotate a photo, open it and press "Rotate photo right". Each press turns it 90 degrees clockwise.
-6. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
+6. To copy a photo or only its date stamp, remove it, or see its details, open the "…" menu under the photo.
+7. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
 
 ## How the stamp was made
 
@@ -61,5 +63,5 @@ The stamp is based on measurements of the date stamps in 14 real film photos. Th
 ## Privacy
 
 - Date Print processes your photos in the browser and never uploads them.
-- The browser stores the loaded photos, dates, stamp positions, and rotation in IndexedDB. To remove them, press the × on a photo, or "Remove all photos" below the list.
+- The browser stores the loaded photos, dates, stamp positions, and rotation in IndexedDB. To remove them, use the "…" menu under a photo, or "Remove all" above the list.
 - The site counts page views with Cloudflare Web Analytics, which uses no cookies.

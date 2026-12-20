@@ -15,16 +15,23 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap"
     />
     <style>
+      /* 色は写真と日付だけに持たせ、画面は無彩色にする。橙は選択中とフォーカスにだけ使う */
       :root {
         color-scheme: light dark;
-        --bg: light-dark(#d63a24, #8a2114);
-        --bar: light-dark(#fff, #1d1514);
-        --ink: light-dark(#241412, #fbeeea);
-        --fill: light-dark(#f7efed, #33231f);
-        --onink: light-dark(#fff, #241412);
+        --bg: light-dark(#f1f2f3, #131416);
+        --bar: light-dark(#fff, #1c1e21);
+        --frame: light-dark(#fff, #f2f2f0);
+        --ink: light-dark(#16181b, #ecedee);
+        --dim: light-dark(#5b6067, #a0a5ac);
+        --fill: light-dark(#f1f2f3, #282b2f);
+        --line: light-dark(#dcdee1, #2e3136);
+        --onink: light-dark(#fff, #16181b);
+        --pick: light-dark(#b24e00, #ff9a2e);
+        --head: 56px;
+        --lift: 0 1px 2px light-dark(rgb(0 0 0/0.18), transparent);
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -41,13 +48,13 @@
       }
       body {
         margin: 0;
-        min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
         background: var(--bg);
-        color: #fff;
+        color: var(--ink);
         font:
-          500 16px/1.55 "Zen Kaku Gothic New",
+          400 16px/1.7 "IBM Plex Sans JP",
           "Hiragino Sans",
           "Yu Gothic UI",
           "Noto Sans JP",
@@ -61,33 +68,33 @@
         font: inherit;
         color: inherit;
       }
+      button {
+        cursor: pointer;
+      }
       :focus-visible {
-        outline: 3px solid #fff;
+        outline: 2px solid var(--pick);
         outline-offset: 2px;
-      }
-      .over {
-        box-shadow: inset 0 0 0 10px #fff;
-      }
-      header,
-      main,
-      .in {
-        width: 100%;
-        max-width: 1240px;
-        margin-inline: auto;
-        padding-inline: max(16px, 3vw);
       }
       header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding-block: 20px;
+        gap: 12px;
+        height: var(--head);
+        padding-inline: max(16px, 3vw);
+        border-bottom: 1px solid var(--line);
+        background: var(--bar);
+      }
+      .work header {
+        position: sticky;
+        top: 0;
+        z-index: 3;
       }
       h1 {
-        font-size: 32px;
-        line-height: 1.05;
-        font-weight: 900;
+        font-size: 18px;
+        line-height: 1.1;
+        font-weight: 700;
         margin: 0;
+        white-space: nowrap;
       }
       .lang {
         margin-left: auto;
@@ -95,39 +102,135 @@
         place-items: center;
         min-height: 44px;
         padding-inline: 8px;
-        color: #fff;
-        font-weight: 700;
+        color: var(--dim);
+        font-size: 14px;
       }
       .btn {
-        min-height: 48px;
-        padding: 8px 24px;
+        min-height: 44px;
+        padding: 8px 20px;
         border: 0;
         border-radius: 6px;
         font-weight: 700;
-        cursor: pointer;
+        white-space: nowrap;
       }
       .btn:disabled {
         opacity: 0.5;
         cursor: default;
       }
-      .white {
-        background: #fff;
-        color: #241412;
+      .main {
+        background: var(--ink);
+        color: var(--onink);
+      }
+      .main:hover:not(:disabled) {
+        background: light-dark(#34383d, #fff);
+      }
+      .sub {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--line);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .sub:hover:not(:disabled) {
+        background: var(--fill);
+      }
+      /* カメラの裏ぶたの日付窓。今選んでいる日付の形を映す */
+      .win {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        aspect-ratio: 300/60;
+        border-radius: 2px;
+        background: #0e0e0f;
+      }
+      .quiet {
+        min-height: 44px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .quiet:hover {
+        background: var(--fill);
+      }
+
+      /* ---------- 写真を入れる前 ---------- */
+      .app {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
       }
       main {
         flex: 1;
-        padding-bottom: 24px;
+        padding: 8px max(16px, 3vw) 48px;
       }
-      #clear {
-        margin-top: 24px;
+      #start,
+      #about,
+      body:not(.work) #free {
+        max-width: 1120px;
+        margin-inline: auto;
       }
-      #clr2 .btn {
-        margin-top: 8px;
+      #start {
+        display: grid;
+        grid-template: "demo text" auto "look text" 1fr / minmax(0, 6fr) minmax(0, 5fr);
+        gap: 24px clamp(24px, 5vw, 56px);
+        padding-top: 32px;
+      }
+      #demo {
+        grid-area: demo;
+        width: 100%;
+        display: block;
+        border: 10px solid var(--frame);
+        box-shadow: var(--lift);
+      }
+      #startLook {
+        grid-area: look;
+      }
+      .intro {
+        grid-area: text;
+        align-self: center;
+      }
+      .intro h2 {
+        font-size: clamp(28px, 3.2vw, 40px);
+        line-height: 1.3;
+        font-weight: 700;
+        margin: 24px 0 12px;
+        text-wrap: balance;
+        word-break: keep-all;
+      }
+      .intro p {
+        margin: 0 0 24px;
+        max-width: 30em;
+      }
+      .intro .note {
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: var(--dim);
+      }
+      #pick0 {
+        min-height: 52px;
+        padding-inline: 48px;
+      }
+      .touch {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        .touch {
+          display: inline;
+        }
+        .mouse {
+          display: none;
+        }
       }
       #about {
-        margin-top: 56px;
+        margin-top: 40px;
+        padding-top: 40px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      #about > * {
         max-width: 46em;
-        font-size: 15px;
       }
       #about h2 {
         font-size: 22px;
@@ -139,7 +242,7 @@
       }
       #about th,
       #about td {
-        border-bottom: 1px solid rgb(255 255 255/0.4);
+        border-bottom: 1px solid var(--line);
         padding: 6px 12px 6px 0;
         text-align: left;
         vertical-align: top;
@@ -153,147 +256,246 @@
       #about dd {
         margin: 0 0 8px;
       }
-      #start {
-        display: grid;
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        gap: clamp(20px, 4vw, 56px);
+
+      /* ---------- 写真の一覧 ---------- */
+      #tools {
+        display: flex;
         align-items: center;
+        justify-content: space-between;
+        min-height: 52px;
       }
-      #start canvas {
-        width: 100%;
-        display: block;
-      }
-      #start h2 {
-        font-size: clamp(24px, 3.4vw, 40px);
-        line-height: 1.25;
-        font-weight: 900;
-        margin: 0 0 12px;
-        text-wrap: balance;
-        word-break: keep-all;
-      }
-      #start p {
-        margin: 0 0 16px;
-        max-width: 30em;
+      #count {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
       }
       #grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-        gap: 20px 14px;
-        align-items: end;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+        gap: 24px;
       }
       #grid.solo {
         grid-template-columns: minmax(
           0,
-          min(720px, max(230px, calc((100vh - 240px) * var(--ar, 1))))
+          max(230px, calc((100dvh - 250px) * var(--ar, 1)))
         );
         justify-content: center;
       }
-      .tile canvas {
-        width: 100%;
-        display: block;
+      .tile {
+        position: relative;
       }
-      .tile div {
+      /* 白いフチは影の広がりで描き、その分の余白を取る */
+      .tile .open {
+        position: relative;
         display: flex;
-        flex-wrap: wrap;
+        align-items: end;
+        box-sizing: content-box;
+        width: calc(100% - 16px);
+        aspect-ratio: 4/3;
+        padding: 8px;
+        border: 0;
+        background: none;
+      }
+      .tile canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        box-shadow:
+          0 0 0 8px var(--frame),
+          0 1px 2px 8px light-dark(rgb(0 0 0/0.18), transparent);
+      }
+      .tile canvas.tall {
+        width: auto;
+        height: 100%;
+      }
+      .solo .open {
+        aspect-ratio: auto;
+      }
+      .solo canvas.tall {
+        width: 100%;
+        height: auto;
+      }
+      .tile .edit {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        padding: 2px 10px;
+        border-radius: 6px;
+        background: rgb(14 14 15/0.8);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      @media (hover: hover) {
+        .tile .edit,
+        .tile .remove {
+          opacity: 0;
+        }
+        .tile .open:hover .edit,
+        .tile .open:focus-visible .edit,
+        .tile:hover .remove,
+        .tile .remove:focus-visible {
+          opacity: 1;
+        }
+      }
+      /* 指で使う画面では写真に何も重ねない。どちらの操作も「…」にある */
+      @media (hover: none) {
+        .tile .edit,
+        .tile .remove {
+          display: none;
+        }
+      }
+      .tile .remove {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        width: 44px;
+        height: 44px;
+        padding: 6px;
+        border: 0;
+        background: none;
+        color: #fff;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .tile .remove span {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        background: rgb(14 14 15/0.8);
+      }
+      .tile .remove:hover span {
+        background: #000;
+      }
+      .tile .row {
+        display: flex;
         align-items: center;
-        gap: 0 8px;
-        min-height: 48px;
+        gap: 4px;
       }
       .tile input {
         flex: 1;
         min-height: 44px;
         border: 0;
         background: none;
-        padding: 0;
-        color-scheme: dark;
+        padding: 0 0 0 2px;
+        font-size: 14px;
         font-variant-numeric: tabular-nums;
       }
-      .tile:has(.copy) input {
-        flex-basis: 100%;
+      .tile input::-webkit-calendar-picker-indicator {
+        opacity: 0.55;
+      }
+      .tile .more {
+        width: 44px;
+        font-size: 18px;
+        line-height: 1;
       }
       .tile small {
-        font-size: 13px;
-        line-height: 1.3;
-        order: 3;
-        flex-basis: 100%;
-        padding-bottom: 6px;
+        display: block;
+        padding-left: 2px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--dim);
       }
-      .tile button {
-        width: 44px;
-        height: 44px;
-        flex: none;
-        border: 0;
-        background: none;
-        font-size: 22px;
-        line-height: 1;
-        cursor: pointer;
+      .menu {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        width: max-content;
+        max-width: min(300px, calc(100vw - 16px));
+        padding: 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bar);
+        color: var(--ink);
+        box-shadow: 0 8px 28px rgb(0 0 0/0.22);
       }
-      .tile .copy {
-        width: auto;
-        min-width: 44px;
-        padding: 0 8px;
-        font-size: 14px;
-        font-weight: 700;
-      }
-      .tile .open {
+      .menu button {
         display: block;
         width: 100%;
-        height: auto;
-        padding: 0;
-        cursor: zoom-in;
+        padding-inline: 12px;
+        text-align: left;
       }
-      .tile dl {
+      .menu dl {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
-        gap: 2px 10px;
-        margin: 0 0 10px;
+        gap: 2px 12px;
+        margin: 6px 0 0;
+        padding: 10px 12px 6px;
+        border-top: 1px solid var(--line);
         font-size: 13px;
         line-height: 1.5;
       }
-      .tile dt {
-        opacity: 0.75;
+      .menu dt {
+        color: var(--dim);
       }
-      .tile dd {
+      .menu dd {
         margin: 0;
         overflow-wrap: anywhere;
         font-variant-numeric: tabular-nums;
       }
-      footer {
-        position: sticky;
-        bottom: 0;
-        background: var(--bar);
-        color: var(--ink);
-        padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      #free {
+        margin-top: 32px;
       }
-      footer :focus-visible,
-      footer label:has(:focus-visible) {
-        outline: 3px solid var(--ink);
-        outline-offset: 2px;
+      #free summary {
+        width: fit-content;
+        padding-block: 10px;
+        font-size: 14px;
+        cursor: pointer;
       }
-      .in {
+      #free div {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 10px 20px;
+        gap: 8px;
+      }
+      #free input {
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+        background: var(--bar);
+        color: var(--ink);
+      }
+
+      /* ---------- 日付の見た目と保存 ---------- */
+      #look {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #look h2 {
+        display: none;
+        margin: 0 0 8px;
+        font-size: 14px;
+        font-weight: 500;
       }
       #fmt,
       #style {
         display: flex;
-        gap: 4px;
-        flex: 0 1 auto;
+        gap: 8px;
       }
       #fmt label,
       #style label {
         position: relative;
         display: grid;
         place-items: center;
-        min-height: 48px;
-        padding: 4px 14px;
+        flex: 1 1 0;
         border-radius: 6px;
-        background: var(--fill);
+        background: var(--bar);
+        box-shadow: inset 0 0 0 1px var(--line);
         cursor: pointer;
         white-space: nowrap;
+        font-size: 14px;
         font-variant-numeric: tabular-nums;
+      }
+      #fmt label {
+        min-height: 44px;
+        padding: 4px 6px;
+      }
+      #style label {
+        gap: 4px;
+        align-content: start;
+        padding: 5px 5px 6px;
       }
       #fmt input,
       #style input {
@@ -305,84 +507,188 @@
         opacity: 0;
         cursor: pointer;
       }
-      #fmt label:has(:checked),
-      #style label:has(:checked) {
-        background: var(--ink);
-        color: var(--onink);
-        font-weight: 700;
+      #look label:hover {
+        box-shadow: inset 0 0 0 1px var(--dim);
       }
-      #style {
-        flex-wrap: wrap;
+      #look label:has(:checked) {
+        box-shadow: inset 0 0 0 2px var(--pick);
+        font-weight: 500;
       }
-      #style label {
-        padding: 4px;
-        gap: 2px;
+      #look label:has(:focus-visible) {
+        outline: 2px solid var(--pick);
+        outline-offset: 2px;
       }
       #style canvas {
         display: block;
-        width: 120px;
+        width: 100%;
         height: auto;
-        border-radius: 3px;
+        border-radius: 2px;
       }
       #style span {
-        max-width: 120px;
         font-size: 12px;
         line-height: 1.2;
         text-align: center;
         white-space: normal;
       }
-      /* 広い画面では2段に分ける。1段目に日付の形と字、2段目に日付だけコピーと保存 */
-      @media (min-width: 900px) {
-        .in {
-          display: grid;
-          grid-template-columns: auto 1fr auto;
-        }
-        #msg {
-          grid-column: 1 / -1;
-        }
-        #style {
-          grid-column: 2 / -1;
-        }
-        #free {
-          grid-column: 1 / 3;
-          justify-self: start;
-        }
+      #panel {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        color: var(--ink);
       }
-      #free {
+      #foot {
         display: flex;
-        gap: 4px;
-      }
-      #free input {
-        flex: 1;
-        min-height: 48px;
-        border: 0;
-        border-radius: 6px;
-        padding: 4px 10px;
-        background: var(--fill);
-      }
-      #free .btn {
-        background: var(--ink);
-        color: var(--onink);
-        padding-inline: 14px;
-        white-space: nowrap;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: var(--bar);
+        border-top: 1px solid var(--line);
       }
       #save {
-        background: light-dark(#d63a24, #ff8a75);
-        color: light-dark(#fff, #241412);
-        margin-left: auto;
-        font-size: 18px;
+        width: 100%;
+        min-height: 52px;
       }
-      #msg {
-        margin: 0;
-        flex: 1 1 100%;
-        font-size: 14px;
-        white-space: pre-line;
-        max-height: 7em;
-        overflow: auto;
-      }
-      #msg:empty {
+      #foot .win {
         display: none;
       }
+      #toast {
+        position: absolute;
+        bottom: calc(100% + 12px);
+        left: 16px;
+        right: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 12px;
+        max-width: 520px;
+        margin-inline: auto;
+        padding: 4px 4px 4px 16px;
+        border: 1px solid light-dark(transparent, #45494f);
+        border-radius: 6px;
+        background: light-dark(#16181b, #282b2f);
+        color: #fff;
+        font-size: 14px;
+        box-shadow: 0 8px 28px rgb(0 0 0/0.3);
+      }
+      #toast:has(#msg:empty) {
+        visibility: hidden;
+      }
+      #msg {
+        flex: 1 1 40%;
+        margin: 0;
+        padding-block: 10px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        max-height: 11em;
+        overflow: auto;
+      }
+      #toast button:hover {
+        background: rgb(255 255 255/0.15);
+      }
+      #undo {
+        color: #ff9a2e;
+        font-weight: 700;
+      }
+      #hide {
+        width: 44px;
+        font-size: 20px;
+        line-height: 1;
+      }
+      #bar {
+        flex: 0 0 calc(100% - 12px);
+        height: 4px;
+        margin-bottom: 8px;
+        border: 0;
+        appearance: none;
+        background: #45494f;
+      }
+      #bar::-webkit-progress-bar {
+        background: #45494f;
+      }
+      #bar::-webkit-progress-value {
+        background: #ff9a2e;
+      }
+      #bar::-moz-progress-bar {
+        background: #ff9a2e;
+      }
+      #drop {
+        display: none;
+        position: fixed;
+        inset: 12px;
+        z-index: 9;
+        place-items: center;
+        border: 2px dashed #ff9a2e;
+        border-radius: 6px;
+        background: rgb(14 14 15/0.88);
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        pointer-events: none;
+      }
+      .over #drop {
+        display: grid;
+      }
+
+      /* 広い画面では、写真の右に設定と保存を固定する */
+      @media (min-width: 900px) {
+        .work .app {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 320px;
+        }
+        .work #panel {
+          top: var(--head);
+          bottom: auto;
+          height: calc(100dvh - var(--head));
+        }
+        #foot {
+          height: 100%;
+          padding: 20px;
+          border-top: 0;
+          border-left: 1px solid var(--line);
+          overflow: auto;
+        }
+        #foot .win {
+          display: block;
+          flex: none;
+          margin-bottom: 14px;
+        }
+        #foot #look {
+          gap: 24px;
+        }
+        #foot #look h2 {
+          display: block;
+        }
+        #foot #fmt {
+          flex-direction: column;
+        }
+        #foot #fmt label {
+          flex: none;
+        }
+        #foot #style {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        /* 5つ目は2列分の幅にして、空きを作らない */
+        #foot #style label:last-child {
+          grid-column: 1 / -1;
+        }
+        #foot #style label:last-child canvas {
+          width: calc(50% - 8px);
+        }
+        #save {
+          flex: none;
+          margin-top: auto;
+        }
+        #toast {
+          position: fixed;
+          bottom: 24px;
+        }
+        .work #toast {
+          right: 336px;
+        }
+      }
+
+      /* ---------- 1枚表示 ---------- */
       html:has(#view[open]) {
         overflow: hidden;
       }
@@ -398,7 +704,8 @@
         padding: 8px max(8px, env(safe-area-inset-right, 0px))
           calc(8px + env(safe-area-inset-bottom, 0px))
           max(8px, env(safe-area-inset-left, 0px));
-        background: var(--bg);
+        background: #0e0e0f;
+        --pick: #ff9a2e;
         color: #fff;
       }
       #view[open] {
@@ -406,35 +713,49 @@
         flex-direction: column;
         gap: 8px;
       }
-      #view::backdrop {
-        background: var(--bg);
-      }
       #view button {
         min-width: 44px;
         min-height: 44px;
-        border: 0;
+        border: 1px solid #45494f;
         border-radius: 6px;
-        cursor: pointer;
+        background: none;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      #view button:hover:not(:disabled) {
+        background: #2e3136;
+      }
+      #view button:disabled {
+        opacity: 0.35;
+        cursor: default;
       }
       .vbar {
         display: flex;
         align-items: center;
         gap: 8px;
+        min-height: 44px;
       }
       #vno {
-        flex: 1;
+        min-width: 4em;
         text-align: center;
         font-variant-numeric: tabular-nums;
       }
-      #vturn {
-        padding-inline: 14px;
-        background: rgb(255 255 255/0.2);
+      #view #vprev,
+      #view #vnext,
+      #view #vclose {
+        padding-inline: 16px;
+      }
+      #view #vclose {
+        margin-left: auto;
+      }
+      #view #vall {
+        background: #ecedee;
+        color: #16181b;
         font-weight: 700;
       }
-      #vclose {
-        background: none;
-        font-size: 28px;
-        line-height: 1;
+      #view #vall:hover {
+        background: #fff;
       }
       #stage {
         flex: 1;
@@ -447,30 +768,33 @@
         display: block;
         touch-action: none;
       }
-      #vmsg {
-        margin: 0;
-        font-size: 14px;
-        text-align: center;
-      }
-      #vmsg:empty {
-        display: none;
-      }
       .vctl {
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 16px;
       }
+      #vhint,
+      #vmsg {
+        margin: 0;
+        font-size: 14px;
+      }
+      #vhint {
+        color: #a0a5ac;
+      }
+      #vmsg:empty {
+        display: none;
+      }
       #pad {
         flex: none;
         display: grid;
-        grid-template-columns: repeat(3, 48px);
-        grid-auto-rows: 48px;
+        grid-template-columns: repeat(3, 44px);
+        grid-auto-rows: 44px;
         gap: 4px;
       }
       #pad button {
-        background: rgb(255 255 255/0.2);
-        font-size: 20px;
+        padding: 0;
+        font-size: 18px;
         line-height: 1;
       }
       .vside {
@@ -478,59 +802,83 @@
         flex-direction: column;
         gap: 8px;
       }
-      .vside .btn {
-        padding-inline: 14px;
+      .vside button {
+        padding: 6px 14px;
+        font-size: 14px;
         line-height: 1.3;
       }
-      @media (max-width: 560px) {
-        header {
-          padding-block: 14px;
+      @media (min-width: 900px) {
+        #view[open] {
+          display: grid;
+          grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 260px;
+          gap: 12px 20px;
+          padding: 12px 20px 20px;
         }
+        .vbar {
+          grid-column: 1 / -1;
+        }
+        .vctl {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        #pad {
+          align-self: center;
+          grid-template-columns: repeat(3, 52px);
+          grid-auto-rows: 52px;
+        }
+      }
+      @media (max-width: 560px) {
         h1 {
-          font-size: 26px;
+          font-size: 17px;
+        }
+        header .btn {
+          padding-inline: 14px;
+          font-size: 14px;
         }
         #start {
-          grid-template-columns: minmax(0, 1fr);
+          grid-template: "text" "demo" "look" / minmax(0, 1fr);
+          padding-top: 12px;
+        }
+        .intro .win {
+          max-width: 220px;
+        }
+        .intro h2 {
+          margin-top: 16px;
+        }
+        .intro p {
+          margin-bottom: 12px;
+        }
+        #demo {
+          border-width: 8px;
+        }
+        .tile .open {
+          width: calc(100% - 12px);
+          padding: 6px;
+        }
+        .tile canvas {
+          box-shadow:
+            0 0 0 6px var(--frame),
+            0 1px 2px 6px light-dark(rgb(0 0 0/0.18), transparent);
+        }
+        #pick0 {
+          width: 100%;
         }
         #grid:not(.solo) {
-          grid-template-columns: 1fr 1fr;
-          gap: 12px 10px;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 16px 12px;
         }
-        #vturn {
-          padding-inline: 0;
-          font-size: 24px;
-          line-height: 1;
+        #fmt label {
+          font-size: 13px;
         }
-        #vturn span {
-          display: none;
-        }
-        .tile div {
-          gap: 2px;
-        }
-        .tile input {
-          font-size: 16px;
-        }
-        #fmt,
-        #style,
-        #free {
-          width: 100%;
-        }
-        #fmt label,
-        #style label {
-          flex: 1;
-          padding-inline: 4px;
+        /* 字と色は1行に並べ、横に送って選ぶ */
+        #style {
+          margin-inline: -16px;
+          padding-inline: 16px;
+          overflow-x: auto;
+          scrollbar-width: none;
         }
         #style label {
-          flex: 1 0 auto;
-        }
-        #style canvas {
-          width: 100px;
-        }
-        #style span {
-          max-width: 100px;
-        }
-        #save {
-          width: 100%;
+          flex: 0 0 96px;
         }
       }
     </style>
@@ -539,7 +887,7 @@
     <header>
       <h1>{{h1}}</h1>
       <a class="lang" href="{{otherPath}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{otherLabel}}</a>
-      <button class="btn white" id="pick" type="button" hidden>
+      <button class="btn sub" id="pick" type="button" hidden>
         {{add}}
       </button>
     </header>
@@ -550,100 +898,113 @@
       multiple
       hidden
     />
-    <main>
-      <section id="start">
-        <canvas
-          id="demo"
-          role="img"
-          aria-label="{{demoAlt}}"
-        ></canvas>
-        <div>
-          <h2>{{heading}}</h2>
-          <p>
-            {{lead}}
-          </p>
-          <p>
-            <button class="btn white" id="pick0" type="button">
-              {{pick}}
-            </button>
-          </p>
-          <p>
-            {{zipNote}}
-          </p>
-          <p>
-            {{privacyNote}}
-          </p>
+    <div class="app">
+      <main>
+        <section id="start">
+          <canvas
+            id="demo"
+            role="img"
+            aria-label="{{demoAlt}}"
+          ></canvas>
+          <div class="intro">
+            <canvas class="win" width="900" height="180" aria-hidden="true"></canvas>
+            <h2>
+              <span class="mouse">{{heading}}</span
+              ><span class="touch">{{headingTouch}}</span>
+            </h2>
+            <p>
+              <span class="mouse">{{lead}}</span
+              ><span class="touch">{{leadTouch}}</span>
+            </p>
+            <p>
+              <button class="btn main" id="pick0" type="button">
+                {{pick}}
+              </button>
+            </p>
+            <p class="note">{{privacyNote}}</p>
+            <p class="note mouse">{{zipNote}}</p>
+          </div>
+          <div id="startLook">
+            <div id="look">
+              <div>
+                <h2>{{styleLabel}}</h2>
+                <div id="style" role="radiogroup" aria-label="{{styleLabel}}"></div>
+              </div>
+              <div>
+                <h2>{{fmtLabel}}</h2>
+                <div id="fmt" role="radiogroup" aria-label="{{fmtLabel}}"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div id="tools" hidden>
+          <span id="count"></span
+          ><button class="quiet" id="clr" type="button">{{clearAll}}</button>
         </div>
-      </section>
-      <section id="grid" aria-label="{{gridLabel}}" hidden></section>
-      <div id="clear" hidden>
-        <button class="btn white" id="clr" type="button">
-          {{clearAll}}</button
-        ><span id="clr2" hidden
-          >{{clearAsk}}
-          <button class="btn white" id="clry" type="button">{{clearYes}}</button>
-          <button class="btn white" id="clrn" type="button">
-            {{clearNo}}
-          </button></span
-        >
-      </div>
-      <section id="about">
-        <h2>{{aboutHeading}}</h2>
-        {{aboutBody}}
-      </section>
-    </main>
+        <section id="grid" aria-label="{{gridLabel}}" hidden></section>
+        <details id="free" hidden>
+          <summary>{{freeHeading}}</summary>
+          <div>
+            <input
+              type="datetime-local"
+              id="fdate"
+              max="9999-12-31T23:59"
+              aria-label="{{freeLabel}}"
+            /><button class="btn sub" id="fcopy" type="button">{{copyDateOnly}}</button>
+          </div>
+        </details>
+        <section id="about">
+          <h2>{{aboutHeading}}</h2>
+          {{aboutBody}}
+        </section>
+      </main>
+      <aside id="panel" aria-label="{{panelLabel}}">
+        <div id="toast">
+          <p id="msg" role="status"></p>
+          <button class="quiet" id="undo" type="button" hidden>{{undo}}</button
+          ><button class="quiet" id="hide" type="button" aria-label="{{close}}">×</button>
+          <progress id="bar" aria-label="{{progressLabel}}" hidden></progress>
+        </div>
+        <div id="foot" hidden>
+          <canvas class="win" width="900" height="180" aria-hidden="true"></canvas>
+          <button class="btn main" id="save" type="button"></button>
+        </div>
+      </aside>
+    </div>
+    <div id="drop" aria-hidden="true">{{dropHere}}</div>
     <dialog id="view" aria-label="{{viewLabel}}">
       <div class="vbar">
-        <button class="btn white" id="vprev" type="button">{{prev}}</button
+        <button id="vprev" type="button">{{prev}}</button
         ><span id="vno"></span
-        ><button id="vturn" type="button" aria-label="{{turnRight}}">
-          ↻<span> {{turnRight}}</span></button
-        ><button class="btn white" id="vnext" type="button">{{next}}</button
-        ><button id="vclose" type="button" aria-label="{{close}}">×</button>
+        ><button id="vnext" type="button">{{next}}</button
+        ><button id="vclose" type="button">{{close}}</button>
       </div>
       <div id="stage"><canvas id="vc"></canvas></div>
-      <p id="vmsg" role="status"></p>
       <div class="vctl">
         <div id="pad">
-          <button type="button" data-to="0 0" aria-label="{{toTopLeft}}">◤</button
-          ><button type="button" data-step="0 -1" aria-label="{{up}}">↑</button
-          ><button type="button" data-to="1 0" aria-label="{{toTopRight}}">
+          <button type="button" data-to="0 0" aria-label="{{toTopLeft}}" title="{{toTopLeft}}">◤</button
+          ><button type="button" data-step="0 -1" aria-label="{{up}}" title="{{up}}">↑</button
+          ><button type="button" data-to="1 0" aria-label="{{toTopRight}}" title="{{toTopRight}}">
             ◥
           </button>
-          <button type="button" data-step="-1 0" aria-label="{{left}}">←</button
+          <button type="button" data-step="-1 0" aria-label="{{left}}" title="{{left}}">←</button
           ><span></span
-          ><button type="button" data-step="1 0" aria-label="{{right}}">→</button>
-          <button type="button" data-to="0 1" aria-label="{{toBottomLeft}}">◣</button
-          ><button type="button" data-step="0 1" aria-label="{{down}}">↓</button
-          ><button type="button" data-to="1 1" aria-label="{{toBottomRight}}">
+          ><button type="button" data-step="1 0" aria-label="{{right}}" title="{{right}}">→</button>
+          <button type="button" data-to="0 1" aria-label="{{toBottomLeft}}" title="{{toBottomLeft}}">◣</button
+          ><button type="button" data-step="0 1" aria-label="{{down}}" title="{{down}}">↓</button
+          ><button type="button" data-to="1 1" aria-label="{{toBottomRight}}" title="{{toBottomRight}}">
             ◢
           </button>
         </div>
         <div class="vside">
-          <button class="btn white" id="vall" type="button">
-            {{useForAll}}</button
-          ><button class="btn white" id="vreset" type="button">
-            {{resetPos}}
-          </button>
+          <p id="vhint">{{dragHint}}</p>
+          <button id="vall" type="button">{{useForAll}}</button
+          ><button id="vreset" type="button">{{resetPos}}</button
+          ><button id="vturn" type="button">{{turnRight}}</button>
+          <p id="vmsg" role="status"></p>
         </div>
       </div>
     </dialog>
-    <footer id="foot" hidden>
-      <div class="in">
-        <p id="msg" role="status"></p>
-        <div id="fmt" role="radiogroup" aria-label="{{fmtLabel}}"></div>
-        <div id="style" role="radiogroup" aria-label="{{styleLabel}}"></div>
-        <div id="free" hidden>
-          <input
-            type="datetime-local"
-            id="fdate"
-            max="9999-12-31T23:59"
-            aria-label="{{freeLabel}}"
-          /><button class="btn" id="fcopy" type="button">{{copyDateOnly}}</button>
-        </div>
-        <button class="btn" id="save" type="button"></button>
-      </div>
-    </footer>
     <script src="/date-print/main.js"></script>
     <script
       type="module"
