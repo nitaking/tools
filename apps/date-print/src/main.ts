@@ -61,14 +61,15 @@ const stampOnly = (date, fmt, style, color) =>
 const drawStamp = (g, w, h, date, fmt, style, color, pos) =>
   drawText(g, w, h, formatDate(date, fmt), style, pos, { color });
 // 字と色の見本。暗い地の上に、写真と同じ描き方で描く。1 が続くと点の並びに見えるので、1 の無い日付にする
-function drawSample(c, st, color) {
+function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
   const g = c.getContext("2d"),
-    s = formatDate("1998-07-23T00:00", "ymd"),
+    s = formatDate(date, fmt),
     V = 1000,
     p = { x: 0.5, y: 0.5 },
     r = stampRect(V, V, s, st, p, { color }),
     k = Math.min((c.width * 0.92) / (r.tw * r.px), (c.height * 0.62) / r.px);
-  g.fillStyle = "#1a1514";
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = "#0e0e0f";
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(
     k,
@@ -194,10 +195,19 @@ async function walk(e, out) {
     n < 1e6
       ? `${Math.max(1, Math.round(n / 1e3))} KB`
       : `${(n / 1e6).toFixed(1)} MB`;
-  const say = (t) => {
+  // 下に出す知らせ。at は進み具合（0〜1）、undo は「元に戻す」の処理。done と undo の知らせは自動で消える
+  let hideTm = 0;
+  const say = (t, { at, undo, done } = {}) => {
+    clearTimeout(hideTm);
     $("msg").textContent = t || "";
-    if (t) $("foot").hidden = false;
+    $("bar").hidden = at == null;
+    if (at != null) $("bar").value = at;
+    $("undo").hidden = !undo;
+    $("undo").onclick = undo || null;
+    $("hide").hidden = !!busy;
+    if (undo || done) hideTm = setTimeout(say, undo ? 1e4 : 6e3);
   };
+  $("hide").onclick = () => say();
   const copyStamp = (date) => {
     let p;
     say(MSG.copying);
@@ -212,6 +222,7 @@ async function walk(e, out) {
       () =>
         say(
           MSG.stampCopied,
+          { done: true },
         ),
       (e) =>
         say(
@@ -454,7 +465,7 @@ async function walk(e, out) {
     const i = cur;
     drag = null;
     rotate(i, 1);
-    i.canvas.style.aspectRatio = `${i.w}/${i.h}`;
+    shape(i);
     i.sizeText.textContent = MSG.sizeValue(i.w, i.h);
     show();
     fit();
@@ -539,54 +550,56 @@ async function walk(e, out) {
     });
   };
 
+  // 一覧の枠は4:3。それより縦長の写真は高さを枠に合わせる
+  const shape = (i) => {
+    i.canvas.style.aspectRatio = `${i.w}/${i.h}`;
+    i.canvas.classList.toggle("tall", i.w / i.h < 4 / 3);
+  };
   function tile(i) {
     const el = (t, p = {}) => Object.assign(document.createElement(t), p),
-      d = el("div"),
+      d = el("div", { className: "row" }),
+      menu = el("div", { className: "menu", popover: "auto" }),
       name = i.file.name;
     i.tile = el("div", { className: "tile", title: name, item: i });
     i.canvas = el("canvas");
-    i.canvas.style.aspectRatio = `${i.w}/${i.h}`;
+    shape(i);
     i.btn = el("button", { type: "button", className: "open" });
     i.btn.setAttribute("aria-label", MSG.openLabel(name));
-    i.btn.append(i.canvas);
+    i.btn.append(i.canvas, el("span", { className: "edit", textContent: MSG.edit }));
     i.btn.onclick = () => view(i);
     const t = el("input", {
         type: "date",
         value: i.date.slice(0, 10),
         max: "9999-12-31",
       }),
-      x = el("button", { type: "button", textContent: "×" });
+      x = el("button", { type: "button", className: "remove" });
+    x.append(el("span", { textContent: "×" }));
+    i.note = el("small", { textContent: MSG.noDate });
     t.setAttribute("aria-label", MSG.dateLabel(name));
     x.setAttribute("aria-label", MSG.removeLabel(name));
     t.onchange = () => {
       if (t.value) i.date = t.value + i.date.slice(10);
       else t.value = i.date.slice(0, 10);
+      note(i);
       show();
       keep();
     };
     x.onclick = () => {
-      if (busy) return;
-      items = items.filter((o) => o !== i);
-      io.unobserve(i.tile);
-      i.tile.remove();
-      say("");
-      show();
-      tx("files", (s) => s.delete(i.id)).catch(() => {});
-      keep();
+      if (!busy) remove([i]);
     };
     d.append(t);
-    if (!i.known)
-      d.append(el("small", { textContent: MSG.noDate }));
+    note(i);
     if (canCopy) {
       const c = el("button", {
         type: "button",
-        className: "copy",
+        className: "quiet",
         textContent: MSG.copy,
       });
       c.setAttribute("aria-label", MSG.copyLabel(name));
-      d.append(c);
+      menu.append(c);
       // SafariはクリックのなかでClipboardItemにPromiseを渡す形でないと拒否するので、awaitを挟まない
       c.onclick = () => {
+        menu.hidePopover();
         if (busy) return;
         let err, p;
         say(MSG.copying);
@@ -614,6 +627,7 @@ async function walk(e, out) {
           () =>
             say(
               MSG.copied,
+              { done: true },
             ),
           (e) =>
             say(
@@ -628,12 +642,15 @@ async function walk(e, out) {
       };
       const s = el("button", {
         type: "button",
-        className: "copy",
+        className: "quiet",
         textContent: MSG.copyDateOnly,
       });
       s.setAttribute("aria-label", MSG.copyDateLabel(name));
-      d.append(s);
-      s.onclick = () => copyStamp(i.date);
+      menu.append(s);
+      s.onclick = () => {
+        menu.hidePopover();
+        copyStamp(i.date);
+      };
     }
     // 写真の情報。EXIFの文字列はtextContentで入れる
     const m = i.meta || {},
@@ -659,37 +676,96 @@ async function walk(e, out) {
     ].filter((r) => r[1]);
     const b = el("button", {
         type: "button",
-        className: "copy",
-        textContent: MSG.info,
+        className: "quiet more",
+        textContent: "…",
+        popoverTargetElement: menu,
       }),
-      dl = el("dl", { hidden: true });
-    b.setAttribute("aria-label", MSG.infoLabel(name));
-    b.setAttribute("aria-expanded", "false");
+      info = el("dl");
+    b.setAttribute("aria-label", MSG.moreLabel(name));
     for (const [k, v] of rows) {
       const dd = el("dd", { textContent: v });
       if (k === MSG.size) i.sizeText = dd;
-      dl.append(el("dt", { textContent: k }), dd);
+      info.append(el("dt", { textContent: k }), dd);
     }
-    b.onclick = () => {
-      dl.hidden = !dl.hidden;
-      b.setAttribute("aria-expanded", String(!dl.hidden));
+    const out = el("button", {
+      type: "button",
+      className: "quiet",
+      textContent: MSG.remove,
+    });
+    out.onclick = () => {
+      menu.hidePopover();
+      x.onclick();
     };
-    d.append(b, x);
-    i.tile.append(i.btn, d, dl);
+    const adjust = el("button", {
+      type: "button",
+      className: "quiet",
+      textContent: MSG.adjust,
+    });
+    adjust.onclick = () => {
+      menu.hidePopover();
+      view(i);
+    };
+    menu.prepend(adjust);
+    menu.append(out, info);
+    // ボタンの下に出す。下に入らない時は上に出す
+    menu.ontoggle = (e) => {
+      if (e.newState !== "open") return;
+      const r = b.getBoundingClientRect(),
+        { offsetWidth: w, offsetHeight: h } = menu;
+      menu.style.left = `${Math.max(8, r.right - w)}px`;
+      menu.style.top = `${Math.max(8, r.bottom + h + 8 > innerHeight ? r.top - h : r.bottom)}px`;
+    };
+    d.append(b);
+    i.tile.append(i.btn, x, d, i.note, menu);
+  }
+  // 撮影日の記録がなく、ファイルの日付のままの写真にだけ出す
+  const note = (i) => {
+    i.note.hidden = i.known || i.date !== local(i.file.lastModified);
+  };
+  // 写真を外す。「元に戻す」で同じ並びに戻せる
+  function remove(list) {
+    const at = list.map((i) => items.indexOf(i));
+    items = items.filter((i) => !list.includes(i));
+    last = null;
+    for (const i of list) {
+      io.unobserve(i.tile);
+      i.tile.remove();
+    }
+    tx("files", (s) => list.forEach((i) => s.delete(i.id))).catch(() => {});
+    keep();
+    show();
+    (items.length ? $("pick") : $("pick0")).focus();
+    say(MSG.removed(list.length), {
+      undo: () => {
+        if (busy) return;
+        list.forEach((i, n) => items.splice(at[n], 0, i));
+        $("grid").replaceChildren(...items.map((i) => i.tile));
+        list.forEach((i) => io.observe(i.tile));
+        say();
+        show();
+        store(list);
+        keep();
+      },
+    });
+  }
+  // 写真がある時は作業の画面、ない時は最初の画面にする。日付の見た目の欄は両方で使う
+  function layout(on) {
+    document.body.classList.toggle("work", on);
+    $("start").hidden = $("about").hidden = on;
+    $("grid").hidden = $("tools").hidden = $("foot").hidden = !on;
+    $("pick").hidden = !on;
+    const look = $("look");
+    if (on && look.parentNode !== $("foot")) $("save").before(look);
+    if (!on && look.parentNode !== $("startLook")) $("startLook").append(look);
   }
   function show() {
     const n = items.length;
-    $("start").hidden = n > 0;
-    $("grid").hidden = !n;
-    $("pick").hidden = !n;
-    $("clear").hidden = !n;
-    if (!n) $("clr").hidden = !($("clr2").hidden = true);
+    layout(n > 0);
+    $("count").textContent = MSG.count(n);
+    $("clr").disabled = !!busy;
     $("grid").classList.toggle("solo", n === 1);
     if (n === 1)
       $("grid").style.setProperty("--ar", items[0].w / items[0].h);
-    $("foot").hidden = !n && !canCopy && !$("msg").textContent;
-    $("fmt").hidden = $("style").hidden = !n && !canCopy;
-    $("save").hidden = !n;
     $("pick").disabled = $("pick0").disabled = !!busy;
     $("save").textContent =
       busy === "save"
@@ -705,6 +781,8 @@ async function walk(e, out) {
         v,
       );
     }
+    for (const c of document.querySelectorAll(".win"))
+      drawSample(c, style, color, (items[0] || demo).date, fmt);
     for (const [s, c] of PRESETS)
       $(`style-${s}-${c}`).checked = s === style && c === color;
     redraw();
@@ -742,7 +820,7 @@ async function walk(e, out) {
         }),
       );
     for (const f of ok) {
-      say(MSG.loadingN(++n, ok.length));
+      say(MSG.loadingN(++n, ok.length), { at: (n - 1) / ok.length });
       try {
         const file = await f.open(),
           im = await openImage(file),
@@ -793,8 +871,8 @@ async function walk(e, out) {
         tile(it);
         items.push(it);
         $("grid").append(it.tile);
-        $("grid").hidden = false;
-        $("start").hidden = true;
+        layout(true);
+        $("count").textContent = MSG.count(items.length);
         io.observe(it.tile);
       } catch (e) {
         bad.push(MSG.fileError(f.name, e.message));
@@ -891,7 +969,7 @@ async function walk(e, out) {
     let n = 0;
     for (const i of set) {
       if (stop) return null;
-      say(MSG.stamping(++n, set.length));
+      say(MSG.stamping(++n, set.length), { at: (n - 1) / set.length });
       try {
         const blob = await stampFile(
             i.file,
@@ -972,8 +1050,9 @@ async function walk(e, out) {
             (last.bad.length
               ? `\n${MSG.notIncluded}\n${last.bad.join("\n")}`
               : ""),
+          { done: !last.bad.length },
         );
-      } else say(MSG.stopped);
+      } else say(MSG.stopped, { done: true });
     } catch (e) {
       say(
         {
@@ -992,6 +1071,7 @@ async function walk(e, out) {
       );
     }
     busy = "";
+    $("hide").hidden = false;
     show();
   };
   $("fmt").innerHTML = FMT.map(
@@ -1034,7 +1114,8 @@ async function walk(e, out) {
   };
   addEventListener("dragover", (e) => {
     e.preventDefault();
-    document.body.classList.add("over");
+    if (e.dataTransfer.types.includes("Files"))
+      document.body.classList.add("over");
   });
   addEventListener("dragleave", (e) => {
     if (!e.relatedTarget) document.body.classList.remove("over");
@@ -1054,28 +1135,12 @@ async function walk(e, out) {
   const ro = new ResizeObserver(redraw);
   ro.observe(document.body);
   $("clr").onclick = () => {
-    $("clr").hidden = true;
-    $("clr2").hidden = false;
-    $("clrn").focus();
+    if (!busy && items.length) remove([...items]);
   };
-  $("clrn").onclick = () => {
-    $("clr2").hidden = true;
-    $("clr").hidden = false;
-    $("clr").focus();
-  };
-  $("clry").onclick = () => {
-    if (busy) return;
-    for (const i of items) io.unobserve(i.tile);
-    items = [];
-    last = null;
-    $("grid").replaceChildren();
-    say("");
-    show();
-    $("pick0").focus();
-    clearTimeout(tm);
-    tx("files", (s) => s.clear()).catch(() => {});
-    tx("state", (s) => s.clear()).catch(() => {});
-  };
+  // メニューは画面に固定して出すので、送ったら閉じる
+  addEventListener("scroll", () =>
+    document.querySelector(".menu:popover-open")?.hidePopover(),
+  );
   show();
   ask();
   restore();
