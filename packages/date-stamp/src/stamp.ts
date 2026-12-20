@@ -127,7 +127,7 @@ export function stampOnly(
     e = S * EDGE - PAD * px,
     c = document.createElement("canvas");
   c.width = Math.ceil(
-    (textW(text, style) + PAD * 2) * px,
+    (textW(text, style, look.color) + PAD * 2) * px,
   );
   c.height = Math.ceil((1 + PAD * 2) * px);
   const g = c.getContext("2d")!;

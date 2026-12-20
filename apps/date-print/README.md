@@ -43,6 +43,7 @@ The stamp is based on measurements of the date stamps in 10 real film photos. Th
 |---|---|---|
 | Digit height, as a share of the photo's short side | 2.5–5% | 3.5% |
 | Stroke width of 7-segment digits, as a share of the digit height | 9–21% | 10.5% (9% for orange thin segment) |
+| Width of dot digits, as a share of the digit height | About 48–71% | 57% (71% for yellow dot) |
 
 ## Supported formats
 
