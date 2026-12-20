@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="https://tools.nitaking.dev{{path}}" />
+    <link rel="alternate" hreflang="ja" href="https://tools.nitaking.dev/date-print-pro/" />
+    <link rel="alternate" hreflang="en" href="https://tools.nitaking.dev/date-print-pro/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://tools.nitaking.dev/date-print-pro/en/" />
+    <style>
+      /* 写真の色の見え方を変えないよう、画面は色みのない灰色だけで作る */
+      :root {
+        color-scheme: dark;
+        --stage: #303030;
+        --panel: #1e1e1e;
+        --field: #444;
+        --line: #414141;
+        --ink: #ececec;
+        --dim: #ababab;
+        accent-color: #d0d0d0;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: var(--stage);
+        color: var(--ink);
+        font:
+          13px/1.5 system-ui,
+          "Hiragino Sans",
+          "Yu Gothic UI",
+          "Noto Sans JP",
+          sans-serif;
+      }
+      body.over::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        box-shadow: inset 0 0 0 4px #fff;
+        pointer-events: none;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input:not([type="range"], [type="checkbox"], [type="radio"]) {
+        height: 30px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: var(--field);
+      }
+      button {
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover:not(:disabled) {
+        background: #555;
+      }
+      :disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 1px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 0 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #info {
+        flex: 1;
+        overflow: hidden;
+        color: var(--dim);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      header a {
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .go {
+        background: #e4e4e4 !important;
+        color: #161616;
+        font-weight: 600;
+      }
+      .go:hover:not(:disabled) {
+        background: #fff !important;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        margin: 0 16px;
+      }
+      #view {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #view.actual {
+        cursor: grab;
+        touch-action: none;
+      }
+      /* 日付をつかむ枠。写真に触れていない間は隠して、仕上がりだけを見せる */
+      #box {
+        position: absolute;
+        cursor: move;
+        touch-action: none;
+        outline: 1px solid #fff;
+        box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      main:hover #box,
+      #box:focus-visible,
+      #box.held {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        #box {
+          opacity: 1;
+        }
+      }
+      #box i {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        margin: -12px;
+        touch-action: none;
+      }
+      #box i::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        background: #fff;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+      }
+      #box [data-c="0 0"] {
+        top: 0;
+        left: 0;
+        cursor: nwse-resize;
+      }
+      #box [data-c="1 0"] {
+        top: 0;
+        left: 100%;
+        cursor: nesw-resize;
+      }
+      #box [data-c="0 1"] {
+        top: 100%;
+        left: 0;
+        cursor: nesw-resize;
+      }
+      #box [data-c="1 1"] {
+        top: 100%;
+        left: 100%;
+        cursor: nwse-resize;
+      }
+      #strip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px 0;
+      }
+      #list {
+        flex: 1;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        margin: 0;
+        padding: 3px;
+        list-style: none;
+      }
+      #list li {
+        position: relative;
+        flex: none;
+      }
+      #list button {
+        display: block;
+        height: 56px;
+        padding: 0;
+        border: 0;
+        border-radius: 2px;
+        overflow: hidden;
+        opacity: 0.6;
+      }
+      #list button:hover,
+      #list button[aria-current="true"] {
+        opacity: 1;
+      }
+      #list button[aria-current="true"] {
+        outline: 2px solid #fff;
+      }
+      #list canvas {
+        display: block;
+        height: 56px;
+        width: auto;
+      }
+      #list input {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tools button {
+        flex: none;
+      }
+      #dock {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 16px 16px;
+      }
+      #looks {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 3px;
+      }
+      #looks button {
+        flex: none;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #looks button[aria-pressed="true"] {
+        outline: 2px solid #fff;
+        outline-offset: 1px;
+      }
+      #looks canvas {
+        display: block;
+        width: 128px;
+        height: 72px;
+      }
+      #end {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: end;
+        gap: 8px;
+      }
+      #end button {
+        height: 40px;
+        padding: 0 18px;
+      }
+      #sample {
+        grid-column: 1 / -1;
+        max-width: 300px;
+        margin: 0;
+        color: #c4c4c4;
+        font-size: 12px;
+      }
+      #msg {
+        position: absolute;
+        left: 0;
+        bottom: 12px;
+        max-width: min(440px, 100%);
+        max-height: 8em;
+        overflow: auto;
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 4px;
+        background: var(--panel);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      #msg:empty {
+        display: none;
+      }
+      .seg {
+        display: flex;
+        gap: 2px;
+      }
+      #zoom {
+        flex: none;
+      }
+      .seg label {
+        position: relative;
+        flex: 1;
+        display: grid;
+        place-items: center;
+        min-height: 30px;
+        padding: 0 8px;
+        border-radius: 4px;
+        background: var(--field);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .seg input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .seg label:has(:checked) {
+        background: #d8d8d8;
+        color: #161616;
+      }
+      .seg label:has(:focus-visible) {
+        outline: 2px solid #fff;
+        outline-offset: 1px;
+      }
+      #panel {
+        position: fixed;
+        z-index: 2;
+        top: 48px;
+        right: 16px;
+        bottom: 124px;
+        width: min(328px, calc(100vw - 32px));
+        overflow: auto;
+        border-radius: 6px;
+        background: var(--panel);
+        box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+      }
+      .ptop {
+        display: flex;
+        justify-content: flex-end;
+        padding: 10px 14px 0;
+      }
+      section {
+        padding: 12px 14px 14px;
+      }
+      section + section {
+        border-top: 1px solid var(--line);
+      }
+      section h2 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        margin-top: 6px;
+      }
+      .row > :first-child:not(input, select, button) {
+        flex: 0 0 72px;
+      }
+      .row > .seg,
+      .row > input[type="range"],
+      .row > select,
+      .row > input[type="text"],
+      .row > input[type="datetime-local"] {
+        flex: 1;
+      }
+      input[type="number"] {
+        width: 68px;
+        padding: 0 4px 0 8px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      .unit {
+        flex: 0 0 18px;
+        color: var(--dim);
+      }
+      .row .wide {
+        flex: 1 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .note {
+        margin: 8px 0 0;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      @media (max-width: 720px) {
+        #info {
+          visibility: hidden;
+        }
+        #strip,
+        #dock {
+          flex-wrap: wrap;
+        }
+        #list,
+        #looks,
+        #end {
+          flex: 1 0 100%;
+        }
+        #end {
+          grid-template-columns: auto 1fr;
+        }
+        #sample {
+          max-width: none;
+        }
+        #panel {
+          bottom: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>{{title}}</h1>
+      <span id="info"></span>
+      <div class="seg" id="zoom">
+        <label><input type="radio" name="zoom" value="fit" checked />{{fit}}</label>
+        <label><input type="radio" name="zoom" value="actual" />{{actual}}</label>
+      </div>
+      <a href="{{otherPath}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{otherLabel}}</a>
+    </header>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    <main>
+      <canvas id="view" role="img" aria-label="{{previewLabel}}"></canvas>
+      <div id="box" role="group" tabindex="0" aria-label="{{box}}" hidden>
+        <i data-c="0 0"></i><i data-c="1 0"></i><i data-c="0 1"></i><i data-c="1 1"></i>
+      </div>
+      <p id="msg" role="status"></p>
+    </main>
+    <div id="strip" hidden>
+      <ul id="list" aria-label="{{listLabel}}"></ul>
+      <div class="tools">
+        <button id="all" type="button">{{all}}</button>
+        <button id="none" type="button">{{none}}</button>
+        <button id="remove" type="button">{{remove}}</button>
+        <button id="add" type="button">{{add}}</button>
+      </div>
+    </div>
+    <div id="dock">
+      <div id="looks" role="group" aria-label="{{looks}}"></div>
+      <div id="end">
+        <p id="sample">{{sample}}</p>
+        <button id="more" type="button" aria-expanded="false" aria-controls="panel">{{details}}</button>
+        <button id="pick" class="go" type="button">{{pick}}</button>
+        <button id="save" class="go" type="button" hidden></button>
+      </div>
+    </div>
+    <div id="panel" role="group" aria-label="{{settings}}" hidden>
+      <div class="ptop"><button id="less" type="button">{{close}}</button></div>
+      <section>
+        <h2>{{stamp}}</h2>
+        <div class="row"><span>{{format}}</span><select id="format" aria-label="{{format}}"></select></div>
+        <div class="row"><span>{{style}}</span><select id="style" aria-label="{{style}}"></select></div>
+        <div class="row"><span>{{color}}</span><div class="seg" id="color" role="radiogroup" aria-label="{{color}}"></div></div>
+        <div class="row"><label for="size">{{size}}</label><input type="range" data-for="size" aria-label="{{size}}" /><input type="number" id="size" min="1" max="10" step="0.1" /><span class="unit">%</span></div>
+        <div class="row"><label for="edge">{{edge}}</label><input type="range" data-for="edge" aria-label="{{edge}}" /><input type="number" id="edge" min="0" max="20" step="0.1" /><span class="unit">%</span></div>
+        <div class="row"><label for="x">{{x}}</label><input type="range" data-for="x" aria-label="{{x}}" /><input type="number" id="x" min="0" max="100" step="0.5" /><span class="unit">%</span></div>
+        <div class="row"><label for="y">{{y}}</label><input type="range" data-for="y" aria-label="{{y}}" /><input type="number" id="y" min="0" max="100" step="0.5" /><span class="unit">%</span></div>
+        <div class="row"><label for="glow">{{glow}}</label><input type="range" data-for="glow" aria-label="{{glow}}" /><input type="number" id="glow" min="0" max="300" step="5" /><span class="unit">%</span></div>
+        <p class="note">{{unitNote}}</p>
+      </section>
+      <section>
+        <h2>{{time}}</h2>
+        <div class="row"><label for="date">{{shown}}</label><input type="datetime-local" id="date" max="9999-12-31T23:59" disabled /></div>
+        <div class="row"><span class="wide">{{shift}}</span></div>
+        <div class="row">
+          <input type="number" id="hours" value="0" step="1" aria-label="{{hours}}" />{{hours}}
+          <input type="number" id="minutes" value="0" step="1" aria-label="{{minutes}}" />{{minutes}}
+          <button id="shift" type="button">{{apply}}</button>
+        </div>
+        <p class="note">{{shiftNote}}</p>
+      </section>
+      <section>
+        <h2>{{output}}</h2>
+        <div class="row"><label class="wide"><input type="checkbox" id="keepQuality" />{{keepQuality}}</label></div>
+        <div class="row" id="qrow"><label for="quality">{{quality}}</label><input type="range" data-for="quality" aria-label="{{quality}}" /><input type="number" id="quality" min="1" max="100" step="1" /><span class="unit"></span></div>
+        <div class="row"><label class="wide"><input type="checkbox" id="keepSize" />{{keepSize}}</label></div>
+        <div class="row" id="lrow"><label for="longEdge">{{longEdge}}</label><input type="number" id="longEdge" min="100" max="30000" step="1" /><span class="unit">px</span></div>
+        <div class="row"><label class="wide"><input type="checkbox" id="dropGps" />{{dropGps}}</label></div>
+      </section>
+      <section>
+        <h2>{{preset}}</h2>
+        <div class="row">
+          <select id="preset" aria-label="{{preset}}"></select>
+          <button id="pdel" type="button" disabled>{{presetDelete}}</button>
+        </div>
+        <div class="row">
+          <input id="pname" type="text" maxlength="40" placeholder="{{presetName}}" aria-label="{{presetName}}" />
+          <button id="psave" type="button">{{presetSave}}</button>
+        </div>
+      </section>
+    </div>
+    <script src="/date-print-pro/main.js"></script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "0894c1ec73fd4f49ab2e1100061dc9e0"}'
+    ></script>
+  </body>
+</html>

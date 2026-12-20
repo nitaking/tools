@@ -11,6 +11,7 @@ The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, 
 | Tool | What it does | Open | Details |
 |---|---|---|---|
 | Date Print (日付プリント) | Adds a film-camera-style date stamp to photos | [English](https://tools.nitaking.dev/date-print/en/), [Japanese](https://tools.nitaking.dev/date-print/) | [README](apps/date-print/README.md) |
+| Date Print Pro (日付プリント Pro) | Adds the same stamp on a large preview where you drag it into place, with control over its look and the export | [English](https://tools.nitaking.dev/date-print-pro/en/), [Japanese](https://tools.nitaking.dev/date-print-pro/) | [README](apps/date-print-pro/README.md) |
 
 ## Structure
 
@@ -22,8 +23,10 @@ apps/
     build.mjs         Bundles the script and writes one page for each language
     src/main.ts       The script
     src/messages.ts   The Japanese and English text
+  date-print-pro/     Same layout as date-print
 packages/
   date-stamp/         Shared code: reads the capture date, formats it, draws the stamp, and exports the photo
+  zip/                Shared code: writes a ZIP file
 public/
   _headers            Response headers (Content-Security-Policy, etc.)
   _redirects          Redirects / to /date-print/

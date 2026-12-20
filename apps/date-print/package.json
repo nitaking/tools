@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tools/date-stamp": "workspace:*"
+    "@tools/date-stamp": "workspace:*",
+    "@tools/zip": "workspace:*"
   }
 }

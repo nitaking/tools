@@ -20,6 +20,7 @@ export {
   type StampStyle,
 } from "./draw";
 export {
+  fitSize,
   stampFile,
   stampOnly,
   stampPng,
