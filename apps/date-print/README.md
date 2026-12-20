@@ -30,7 +30,7 @@ The Japanese page writes the date as year, month, day. The English page follows 
 
 ## How the stamp was made
 
-The stamp is based on measurements of the date stamps in 10 real film photos. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
+The stamp is based on measurements of the date stamps in 14 real film photos. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
 
 - Each bar is a rectangle with slightly rounded corners.
 - The edges are sharp.
