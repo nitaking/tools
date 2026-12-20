@@ -7,7 +7,7 @@ const ja = {
   description:
     "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。",
   search:
-    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字はセグメント・ドット・細セグメントの3種類から選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+    "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。コピーした写真の貼り付けと、日付を入れた写真のクリップボードへのコピーにも対応。日付のスタンプだけを背景が透明な画像でコピーして、Canvaなどに貼ることもできる。日付の字と色は、橙セグ・赤セグ・橙細セグ・橙ドット・黄ドットの5種類から、見本を見て選べる。ピクセル数とEXIFなどのメタ情報を引き継ぐ。読み込んだ写真はブラウザの中に保存し、再読み込みしても残る。日付の位置は写真を1枚ずつ開き、矢印ボタンで決まった幅ずつ動かせる。四隅へも一度に移せる。写真ごとにカメラの機種・画像サイズ・画質などの情報を見られる。赤い画面に写真が並ぶ見た目。date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
   path: "/date-print/",
   otherPath: "/date-print/en/",
   otherLang: "en",
@@ -44,11 +44,40 @@ const ja = {
   resetPos: "位置を戻す",
   turnRight: "写真を右に回転",
   fmtLabel: "日付の形",
-  styleLabel: "日付の字の種類",
+  styleLabel: "日付の字と色",
   freeLabel: "スタンプにする日付",
   copyDateOnly: "日付だけコピー",
 
-  styles: { seg: "セグメント", dot: "ドット", thin: "細セグメント" },
+  presets: {
+    "seg-orange": "橙セグ",
+    "seg-red": "赤セグ",
+    "thin-orange": "橙細セグ",
+    "dot-orange": "橙ドット",
+    "dot-yellow": "黄ドット",
+  },
+
+  aboutHeading: "実物を測って作った日付",
+  aboutBody: `<p>実際のフィルム写真10枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。手本の日付には、次の特徴が共通していました。</p>
+<ul>
+<li>棒は、角が少し丸い長方形です。</li>
+<li>縁がくっきりしています。</li>
+<li>橙色の日付は、芯が黄色く、縁が橙色です。</li>
+<li>棒や点ごとに、明るさが少しずつ違います。</li>
+<li>明るい背景の上では、日付が薄くなります。</li>
+<li>日付の上にも、フィルムの粒子が乗ります。</li>
+</ul>
+<table>
+<tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
+<tr><th scope="row">字の高さ（写真の短い辺に対する割合）</th><td>2.5〜5%</td><td>3.5%</td></tr>
+<tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは7%）</td></tr>
+</table>
+<dl>
+<dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
+<dt>赤セグ</dt><dd>赤い7セグメント表示です。</dd>
+<dt>橙細セグ</dt><dd>線の細い、橙色の7セグメント表示です。</dd>
+<dt>橙ドット</dt><dd>点の集まりで数字を作る、橙色の表示です。</dd>
+<dt>黄ドット</dt><dd>黄色い点で数字を作る表示です。</dd>
+</dl>`,
 
   jpegBroken: "JPEGの構造を読み取れませんでした",
   noteAux: "HDR表示用などの補助画像は引き継げません。",
@@ -152,7 +181,7 @@ const en: typeof ja = {
   description:
     "Add a film-camera-style date stamp to your photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all.",
   search:
-    "A tool that adds a film-camera-style date stamp to photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all. You can paste a copied photo, and copy a stamped photo to the clipboard. You can also copy only the date stamp as an image with a transparent background, and paste it into a tool such as Canva. The date comes in three styles: segment, dot, and thin segment. The tool keeps the pixel dimensions and the metadata, such as EXIF. The browser stores the photos you load, so they remain after a reload. Open a photo to move its date stamp in fixed steps with the arrow buttons, or to a corner in one step. Each photo shows its camera model, image size, and quality. Photos are laid out on a red screen. date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
+    "A tool that adds a film-camera-style date stamp to photos. Drop photos, folders, or ZIP files, and each photo gets the date it was taken. One save writes them all. You can paste a copied photo, and copy a stamped photo to the clipboard. You can also copy only the date stamp as an image with a transparent background, and paste it into a tool such as Canva. The date stamp comes in five styles, each shown as a small sample: orange segment, red segment, orange thin segment, orange dot, and yellow dot. The tool keeps the pixel dimensions and the metadata, such as EXIF. The browser stores the photos you load, so they remain after a reload. Open a photo to move its date stamp in fixed steps with the arrow buttons, or to a corner in one step. Each photo shows its camera model, image size, and quality. Photos are laid out on a red screen. date stamp, film camera, batch, EXIF, clipboard, copy, paste.",
   path: "/date-print/en/",
   otherPath: "/date-print/",
   otherLang: "ja",
@@ -189,11 +218,40 @@ const en: typeof ja = {
   resetPos: "Reset position",
   turnRight: "Rotate photo right",
   fmtLabel: "Date format",
-  styleLabel: "Date stamp style",
+  styleLabel: "Date stamp style and color",
   freeLabel: "Date for the stamp",
   copyDateOnly: "Copy date only",
 
-  styles: { seg: "Segment", dot: "Dot", thin: "Thin segment" },
+  presets: {
+    "seg-orange": "Orange segment",
+    "seg-red": "Red segment",
+    "thin-orange": "Orange thin segment",
+    "dot-orange": "Orange dot",
+    "dot-yellow": "Yellow dot",
+  },
+
+  aboutHeading: "Measured from real film photos",
+  aboutBody: `<p>We measured the date stamps in 10 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds. The stamps in these photos had these points in common:</p>
+<ul>
+<li>Each bar is a rectangle with slightly rounded corners.</li>
+<li>The edges are sharp.</li>
+<li>In orange stamps, the core is yellow and the rim is orange.</li>
+<li>Each bar or dot differs a little in brightness.</li>
+<li>Over bright backgrounds, the stamp fades.</li>
+<li>Film grain shows on the digits too.</li>
+</ul>
+<table>
+<tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
+<tr><th scope="row">Digit height, as a share of the photo's short side</th><td>2.5–5%</td><td>3.5%</td></tr>
+<tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (7% for orange thin segment)</td></tr>
+</table>
+<dl>
+<dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
+<dt>Red segment</dt><dd>A red 7-segment display.</dd>
+<dt>Orange thin segment</dt><dd>An orange 7-segment display with thin strokes.</dd>
+<dt>Orange dot</dt><dd>An orange display that builds digits from dots.</dd>
+<dt>Yellow dot</dt><dd>A display that builds digits from yellow dots.</dd>
+</dl>`,
 
   jpegBroken: "This page could not read the JPEG structure",
   noteAux: "Extra images, such as the one for HDR display, are not kept.",

@@ -108,15 +108,15 @@ const KIND: Record<StampStyle, Kind> = {
 };
 export const COLORS = ["orange", "red", "yellow", "white"] as const;
 export type StampColor = (typeof COLORS)[number];
-// にじみと芯の色。橙は字の種類ごとの色（KIND）を使う
+// 縁と芯の色。橙は字の種類ごとの色（KIND）を使う
 const TINT: Record<Exclude<StampColor, "orange">, number[][]> = {
   red: [
-    [200, 8, 6],
-    [255, 72, 44],
+    [230, 20, 18],
+    [255, 10, 12],
   ],
   yellow: [
-    [224, 120, 6],
-    [255, 226, 70],
+    [225, 205, 45],
+    [255, 226, 130],
   ],
   white: [
     [120, 140, 176],

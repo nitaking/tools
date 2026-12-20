@@ -9,7 +9,7 @@ Date Print adds a film-camera-style date stamp to photos. It runs in the browser
 
 - Reads the capture date recorded in each photo and uses it as the stamp. You can change the date for each photo.
 - Stamps any number of photos at once. You can drop photos, folders, or ZIP files.
-- Offers three date formats and three stamp styles: segment, dot, and thin segment.
+- Offers three date formats and five stamp styles: orange segment, red segment, orange thin segment, orange dot, and yellow dot. Each style button shows a small sample drawn with that style.
 - Keeps the original pixel dimensions and metadata (EXIF, GPS, XMP, ICC profile) when saving.
 - Moves the date stamp for each photo. You can apply the same position to all photos.
 - Rotates each photo in 90-degree steps.
@@ -27,6 +27,22 @@ The Japanese page writes the date as year, month, day. The English page follows 
 4. To move a date stamp, open the photo. Move the stamp in fixed steps with the arrow buttons or the arrow keys, or send it to a corner. "Use this position for all photos" applies the position to every photo.
 5. To rotate a photo, open it and press "Rotate photo right". Each press turns it 90 degrees clockwise.
 6. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
+
+## How the stamp was made
+
+The stamp is based on measurements of the date stamps in 10 real film photos. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
+
+- Each bar is a rectangle with slightly rounded corners.
+- The edges are sharp.
+- In orange stamps, the core is yellow and the rim is orange.
+- Each bar or dot differs a little in brightness.
+- Over bright backgrounds, the stamp fades.
+- Film grain shows on the digits too.
+
+| Item | Real photos | Date Print |
+|---|---|---|
+| Digit height, as a share of the photo's short side | 2.5–5% | 3.5% |
+| Stroke width of 7-segment digits, as a share of the digit height | 9–21% | 10.5% (7% for orange thin segment) |
 
 ## Supported formats
 
