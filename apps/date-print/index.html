@@ -311,14 +311,25 @@
         color: var(--onink);
         font-weight: 700;
       }
+      #style {
+        flex-wrap: wrap;
+      }
       #style label {
         padding: 4px;
+        gap: 2px;
       }
       #style canvas {
         display: block;
-        width: 72px;
+        width: 120px;
         height: auto;
         border-radius: 3px;
+      }
+      #style span {
+        max-width: 120px;
+        font-size: 12px;
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
       }
       /* 広い画面では2段に分ける。1段目に日付の形と字、2段目に日付だけコピーと保存 */
       @media (min-width: 900px) {
@@ -328,6 +339,9 @@
         }
         #msg {
           grid-column: 1 / -1;
+        }
+        #style {
+          grid-column: 2 / -1;
         }
         #free {
           grid-column: 1 / 3;
@@ -506,8 +520,14 @@
           flex: 1;
           padding-inline: 4px;
         }
+        #style label {
+          flex: 1 0 auto;
+        }
         #style canvas {
-          width: 100%;
+          width: 100px;
+        }
+        #style span {
+          max-width: 100px;
         }
         #save {
           width: 100%;

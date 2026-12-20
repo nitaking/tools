@@ -62,7 +62,7 @@ function drawSample(c, st, color) {
     V = 1000,
     p = { x: 0.5, y: 0.5 },
     r = stampRect(V, V, s, st, p),
-    k = Math.min((c.width * 0.86) / (r.tw * r.px), (c.height * 0.5) / r.px);
+    k = Math.min((c.width * 0.92) / (r.tw * r.px), (c.height * 0.62) / r.px);
   g.fillStyle = "#1a1514";
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(
@@ -1067,9 +1067,11 @@ async function walk(e, out) {
     } catch {}
     show();
   };
+  // 見本は画面の画素の細かさに合わせて描く（CSS では 120×40）
+  const D = Math.min(3, Math.max(1, devicePixelRatio || 1));
   $("style").innerHTML = PRESETS.map(([s, c]) => {
     const t = MSG.presets[`${s}-${c}`];
-    return `<label title="${t}"><input type="radio" name="style" id="style-${s}-${c}" value="${s} ${c}" aria-label="${t}"><canvas width="216" height="78"></canvas></label>`;
+    return `<label title="${t}"><input type="radio" name="style" id="style-${s}-${c}" value="${s} ${c}" aria-label="${t}"><canvas width="${Math.round(120 * D)}" height="${Math.round(40 * D)}"></canvas><span>${t}</span></label>`;
   }).join("");
   for (const [s, c] of PRESETS)
     drawSample($(`style-${s}-${c}`).nextSibling, s, c);
