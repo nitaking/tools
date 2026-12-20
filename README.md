@@ -17,6 +17,7 @@ The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, 
 
 ```
 apps/
+  home/               The list of tools at /
   date-print/
     README.md         What the tool does and how to use it
     index.html        The page template and its styles
@@ -29,7 +30,7 @@ packages/
   zip/                Shared code: writes a ZIP file
 public/
   _headers            Response headers (Content-Security-Policy, etc.)
-  _redirects          Redirects / to /date-print/
+  home/               Screenshots shown in the list of tools
 dist/                 Build output (not committed)
 wrangler.jsonc        Cloudflare Workers configuration
 ```
@@ -46,7 +47,9 @@ pnpm install
 pnpm run build
 ```
 
-The build copies `public/` into `dist/` and writes each tool to `dist/<tool name>/`.
+The build copies `public/` into `dist/` and writes each tool to `dist/<tool name>/`. The list of tools goes to `dist/index.html` and `dist/en/index.html`.
+
+To add a tool to the list, edit `apps/home/index.html` and `apps/home/src/messages.ts`, and put a 1280×800 screenshot for each language in `public/home/`.
 
 ## Run locally
 
