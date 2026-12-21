@@ -368,17 +368,20 @@
         outline: 2px solid #fff;
         outline-offset: 1px;
       }
+      /* 広い画面では右の列に置き、開いているあいだは写真をその分だけ狭める */
+      body:has(> #panel:not([hidden])) {
+        padding-right: 328px;
+      }
       #panel {
         position: fixed;
         z-index: 2;
-        top: 48px;
-        right: 16px;
-        bottom: 146px;
-        width: min(328px, calc(100vw - 32px));
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 328px;
         overflow: auto;
-        border-radius: 6px;
+        border-left: 1px solid var(--line);
         background: var(--panel);
-        box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
       }
       .ptop {
         display: flex;
@@ -456,8 +459,18 @@
         #sample {
           max-width: none;
         }
+        /* 狭い画面では写真の上に重ねて開く */
+        body:has(> #panel:not([hidden])) {
+          padding-right: 0;
+        }
         #panel {
+          top: 48px;
+          right: 16px;
           bottom: 16px;
+          width: min(328px, calc(100vw - 32px));
+          border-left: 0;
+          border-radius: 6px;
+          box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
         }
       }
     </style>
