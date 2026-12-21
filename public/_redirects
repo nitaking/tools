@@ -1,0 +1,7 @@
+# 2026-12 に date-print から date-stamp へ名前を変えた。古い URL を新しい URL へ転送する
+/date-print /date-stamp/ 301
+/date-print/ /date-stamp/ 301
+/date-print/* /date-stamp/:splat 301
+/date-print-pro /date-stamp-pro/ 301
+/date-print-pro/ /date-stamp-pro/ 301
+/date-print-pro/* /date-stamp-pro/:splat 301

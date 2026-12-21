@@ -1,9 +1,9 @@
-# Date Print Pro (日付プリント Pro)
+# Date Stamp Pro (日付プリント Pro)
 
-Date Print Pro adds a film-camera-style date stamp to photos. You place the stamp directly on the photo, and fine settings are one click away. It runs in the browser and is designed for desktop screens.
+Date Stamp Pro adds a film-camera-style date stamp to photos. You place the stamp directly on the photo, and fine settings are one click away. It runs in the browser and is designed for desktop screens.
 
-- English: <https://tools.nitaking.dev/date-print-pro/en/>
-- Japanese: <https://tools.nitaking.dev/date-print-pro/>
+- English: <https://tools.nitaking.dev/date-stamp-pro/en/>
+- Japanese: <https://tools.nitaking.dev/date-stamp-pro/>
 
 ## What it does
 
