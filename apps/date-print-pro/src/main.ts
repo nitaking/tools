@@ -892,6 +892,11 @@ $("less").onclick = () => details(false);
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("panel").hidden) details(false);
 });
+// 広い画面では最初から開いておく
+if (!matchMedia("(max-width: 720px)").matches) {
+  $("panel").hidden = false;
+  $("more").ariaExpanded = "true";
+}
 
 /* ---------- 最初に見せる写真 ---------- */
 let sample: Photo | undefined;
