@@ -218,6 +218,7 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
    使えない時や書き込めない時は、残さずに動く */
   const db = new Promise((r) => {
     try {
+      // 保存済みの写真を引き継ぐため、DB の名前は date-print のままにする
       const q = indexedDB.open("date-print", 1);
       q.onupgradeneeded = () => {
         q.result.createObjectStore("files");

@@ -78,7 +78,7 @@ const DEFAULTS = {
 type Settings = typeof DEFAULTS;
 const NUMBERS = ["size", "edge", "x", "y", "glow", "quality", "longEdge"] as const;
 const CHECKS = ["keepQuality", "keepSize", "dropGps"] as const;
-// 保存済みの設定を引き継ぐため、保存先の名前は date-print のままにする
+// 保存済みの設定を引き継ぐため、保存先の名前は date-print-pro のままにする
 const KEY_SET = "date-print-pro-settings";
 let set: Settings = { ...DEFAULTS };
 try {
@@ -767,6 +767,7 @@ for (const id of CHECKS)
   input(id).onchange = () => change({ [id]: input(id).checked });
 
 /* ---------- プリセット ---------- */
+// 保存済みのプリセットを引き継ぐため、保存先の名前は date-print-pro のままにする
 const KEY = "date-print-pro-presets",
   // 付ける名前は前後の空白を除くので、重ならない
   INITIAL = " ";

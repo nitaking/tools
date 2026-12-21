@@ -16,6 +16,7 @@ export interface Stored {
 
 const db = new Promise<IDBDatabase | null>((r) => {
   try {
+    // 保存済みの写真を引き継ぐため、DB の名前は date-print-pro のままにする
     const q = indexedDB.open("date-print-pro", 1);
     q.onupgradeneeded = () => {
       q.result.createObjectStore("files");
