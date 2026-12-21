@@ -32,7 +32,7 @@ The Japanese page writes the date as year, month, day. The English page follows 
 
 ## How the stamp was made
 
-The stamp is based on measurements of the date stamps in 14 real film photos. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
+The stamp is based on measurements of the date stamps in 14 real film photos, taken with at least 5 camera models. The color, the stroke width, the glow, and how the stamp fades over bright backgrounds were matched to them. The stamps in these photos had these points in common:
 
 - Each bar is a rectangle with slightly rounded corners.
 - The edges are sharp.
@@ -46,6 +46,19 @@ The stamp is based on measurements of the date stamps in 14 real film photos. Th
 | Digit height, as a share of the photo's short side | 2.5–5% | 3.5% |
 | Stroke width of 7-segment digits, as a share of the digit height | 9–21% | 10.5% (9% for orange thin segment) |
 | Width of dot digits, as a share of the digit height | About 48–71% | 57% (71% for yellow dot) |
+| Distance from one orange dot digit to the next, as a share of the digit height | 64–80% | 72% |
+| Width of one orange dot, as a share of the digit height | 9.8–12.2% | 11.8–12.1% |
+| Width of the blurred edge of one orange dot, at a digit height of about 30 px | 1.30–1.61 px | 1.32–1.52 px |
+
+The core and rim colors were compared with the real stamps, on 256 levels each of red, green, and blue. 75 colors were tried while matching the orange dot color.
+
+| Style | Real photos | Largest color difference |
+|---|---|---|
+| Orange thin segment | 3 | 16 levels, from the average of the 3 photos |
+| Orange dot | 4 | 21 levels, from the average of the 4 photos |
+| Yellow dot | 1 | 6 levels |
+
+The four real orange dot stamps differ from each other by up to 96 levels in the core. The orange segment and red segment colors were also matched to real stamps, but their difference was not measured as a number.
 
 ## Supported formats
 

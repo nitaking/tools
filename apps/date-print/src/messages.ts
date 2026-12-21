@@ -62,7 +62,14 @@ const ja = {
   },
 
   aboutHeading: "実物を測って作った日付",
-  aboutBody: `<p>実際のフィルム写真14枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。手本の日付には、次の特徴が共通していました。</p>
+  aboutBody: `<p>実際のフィルム写真14枚に写った日付を測り、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。</p>
+<ul class="stats">
+<li><b>14枚</b>測った実物のフィルム写真</li>
+<li><b>5機種以上</b>手本の写真を撮ったカメラ</li>
+<li><b>75通り</b>橙ドットの色合わせで試した色</li>
+<li><b>6〜21階調</b>実物との色の差（256階調のうち、3スタイル）</li>
+</ul>
+<p>手本の日付には、次の特徴が共通していました。</p>
 <ul>
 <li>棒は、角が少し丸い長方形です。</li>
 <li>縁がくっきりしています。</li>
@@ -71,12 +78,25 @@ const ja = {
 <li>明るい背景の上では、日付が薄くなります。</li>
 <li>日付の上にも、フィルムの粒子が乗ります。</li>
 </ul>
+<h3>形を比べた結果</h3>
 <table>
 <tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
 <tr><th scope="row">字の高さ（写真の短い辺に対する割合）</th><td>2.5〜5%</td><td>3.5%</td></tr>
 <tr><th scope="row">7セグメントの線の太さ（字の高さに対する割合）</th><td>9〜21%</td><td>10.5%（橙細セグは9%）</td></tr>
 <tr><th scope="row">ドット表示の字の幅（字の高さに対する割合）</th><td>約48〜71%</td><td>57%（黄ドットは71%）</td></tr>
+<tr><th scope="row">橙ドットの字送り（字の高さに対する割合）</th><td>64〜80%</td><td>72%</td></tr>
+<tr><th scope="row">橙ドットの点の幅（字の高さに対する割合）</th><td>9.8〜12.2%</td><td>11.8〜12.1%</td></tr>
+<tr><th scope="row">橙ドットの点の縁がぼける幅（字の高さが約30pxの時）</th><td>1.30〜1.61px</td><td>1.32〜1.52px</td></tr>
 </table>
+<h3>色を比べた結果</h3>
+<p>芯と縁の色を、赤・緑・青のそれぞれ256階調で実物と比べました。</p>
+<table>
+<tr><th scope="col">スタイル</th><th scope="col">測った実物</th><th scope="col">色の差（最大）</th></tr>
+<tr><th scope="row">橙細セグ</th><td>3枚</td><td>16階調（3枚の平均との差）</td></tr>
+<tr><th scope="row">橙ドット</th><td>4枚</td><td>21階調（4枚の平均との差）</td></tr>
+<tr><th scope="row">黄ドット</th><td>1枚</td><td>6階調</td></tr>
+</table>
+<p>橙ドットの実物は、4枚の間でも芯の色が最大96階調違います。橙セグと赤セグの色も実物に合わせましたが、差は数値にしていません。</p>
 <dl>
 <dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
 <dt>赤セグ</dt><dd>赤い7セグメント表示です。</dd>
@@ -246,7 +266,14 @@ const en: typeof ja = {
   },
 
   aboutHeading: "Measured from real film photos",
-  aboutBody: `<p>We measured the date stamps in 14 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds. The stamps in these photos had these points in common:</p>
+  aboutBody: `<p>We measured the date stamps in 14 real film photos, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds.</p>
+<ul class="stats">
+<li><b>14 photos</b>Real film photos measured</li>
+<li><b>5+ cameras</b>Camera models that took the photos</li>
+<li><b>75 colors</b>Tried while matching the orange dot color</li>
+<li><b>6–21 levels</b>Color difference from the real stamps, out of 256 levels, in 3 styles</li>
+</ul>
+<p>The stamps in these photos had these points in common:</p>
 <ul>
 <li>Each bar is a rectangle with slightly rounded corners.</li>
 <li>The edges are sharp.</li>
@@ -255,12 +282,25 @@ const en: typeof ja = {
 <li>Over bright backgrounds, the stamp fades.</li>
 <li>Film grain shows on the digits too.</li>
 </ul>
+<h3>Shape compared</h3>
 <table>
 <tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
 <tr><th scope="row">Digit height, as a share of the photo's short side</th><td>2.5–5%</td><td>3.5%</td></tr>
 <tr><th scope="row">Stroke width of 7-segment digits, as a share of the digit height</th><td>9–21%</td><td>10.5% (9% for orange thin segment)</td></tr>
 <tr><th scope="row">Width of dot digits, as a share of the digit height</th><td>About 48–71%</td><td>57% (71% for yellow dot)</td></tr>
+<tr><th scope="row">Distance from one orange dot digit to the next, as a share of the digit height</th><td>64–80%</td><td>72%</td></tr>
+<tr><th scope="row">Width of one orange dot, as a share of the digit height</th><td>9.8–12.2%</td><td>11.8–12.1%</td></tr>
+<tr><th scope="row">Width of the blurred edge of one orange dot, at a digit height of about 30 px</th><td>1.30–1.61 px</td><td>1.32–1.52 px</td></tr>
 </table>
+<h3>Color compared</h3>
+<p>We compared the core and rim colors with the real stamps, on 256 levels each of red, green, and blue.</p>
+<table>
+<tr><th scope="col">Style</th><th scope="col">Real photos</th><th scope="col">Largest color difference</th></tr>
+<tr><th scope="row">Orange thin segment</th><td>3</td><td>16 levels, from the average of the 3 photos</td></tr>
+<tr><th scope="row">Orange dot</th><td>4</td><td>21 levels, from the average of the 4 photos</td></tr>
+<tr><th scope="row">Yellow dot</th><td>1</td><td>6 levels</td></tr>
+</table>
+<p>The four real orange dot stamps differ from each other by up to 96 levels in the core. The orange segment and red segment colors were also matched to real stamps, but their difference was not measured as a number.</p>
 <dl>
 <dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
 <dt>Red segment</dt><dd>A red 7-segment display.</dd>
