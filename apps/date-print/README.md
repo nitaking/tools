@@ -50,15 +50,17 @@ The stamp is based on measurements of the date stamps in 14 real film photos, ta
 | Width of one orange dot, as a share of the digit height | 9.8–12.2% | 11.8–12.1% |
 | Width of the blurred edge of one orange dot, at a digit height of about 30 px | 1.30–1.61 px | 1.32–1.52 px |
 
-The core and rim colors were compared with the real stamps, on 256 levels each of red, green, and blue. 75 colors were tried while matching the orange dot color.
+The page shows each of the 14 real stamps next to ours, with a color match for each photo. The core and rim colors were compared on 256 levels each of red, green, and blue: a mean difference of 0 is 100%, and 255 is 0%. The mean of the 14 photos is 93%. The color match does not cover differences in shape.
 
-| Style | Real photos | Largest color difference |
-|---|---|---|
-| Orange thin segment | 3 | 16 levels, from the average of the 3 photos |
-| Orange dot | 4 | 21 levels, from the average of the 4 photos |
-| Yellow dot | 1 | 6 levels |
+| Style | Real photos | Mean match | Range by photo |
+|---|---|---|---|
+| Orange segment | 2 | 96% | 94–97% |
+| Red segment | 4 | 94% | 91–98% |
+| Orange thin segment | 3 | 91% | 88–95% |
+| Orange dot | 4 | 91% | 85–96% |
+| Yellow dot | 1 | 95% | — |
 
-The four real orange dot stamps differ from each other by up to 96 levels in the core. The orange segment and red segment colors were also matched to real stamps, but their difference was not measured as a number.
+The real stamps do not share one color either. The four real orange dot stamps differ from each other by up to 96 levels in the core.
 
 ## Supported formats
 
