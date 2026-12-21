@@ -1,9 +1,9 @@
-# Date Print (日付プリント)
+# Date Stamp (フィルム日付)
 
-Date Print adds a film-camera-style date stamp to photos. It runs in the browser.
+Date Stamp adds a film-camera-style date stamp to photos. It runs in the browser.
 
-- English: <https://tools.nitaking.dev/date-print/en/>
-- Japanese: <https://tools.nitaking.dev/date-print/>
+- English: <https://tools.nitaking.dev/date-stamp/en/>
+- Japanese: <https://tools.nitaking.dev/date-stamp/>
 
 ## What it does
 
@@ -28,7 +28,7 @@ The Japanese page writes the date as year, month, day. The English page follows 
 4. To move a date stamp, open the photo. Drag the stamp, move it in fixed steps with the arrow buttons or the arrow keys, or send it to a corner. "Use this position for all photos" applies the position to every photo.
 5. To rotate a photo, open it and press "Rotate photo right". Each press turns it 90 degrees clockwise.
 6. To copy a photo or only its date stamp, remove it, or see its details, open the "…" menu under the photo.
-7. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-print.zip`.
+7. Press "Save". One photo is saved as `<name>-date.<extension>`. Two or more photos are saved as `date-stamp.zip`.
 
 ## How the stamp was made
 
@@ -41,7 +41,7 @@ The stamp is based on measurements of the date stamps in 14 real film photos, ta
 - Over bright backgrounds, the stamp fades.
 - Film grain shows on the digits too.
 
-| Item | Real photos | Date Print |
+| Item | Real photos | Date Stamp |
 |---|---|---|
 | Digit height, as a share of the photo's short side | 2.5–5% | 3.5% |
 | Stroke width of 7-segment digits, as a share of the digit height | 9–21% | 10.5% (9% for orange thin segment) |
@@ -73,10 +73,10 @@ The real stamps do not share one color either. The four real orange dot stamps d
 - HEIC is not supported. Export the photo as JPEG first.
 - Animated WebP is not supported. Only the first frame of an animated PNG is saved.
 - A PNG with 16 bits per color is saved with 8 bits per color.
-- Date Print cannot save a ZIP file when the photos total more than 4 GB.
+- Date Stamp cannot save a ZIP file when the photos total more than 4 GB.
 
 ## Privacy
 
-- Date Print processes your photos in the browser and never uploads them.
+- Date Stamp processes your photos in the browser and never uploads them.
 - The browser stores the loaded photos, dates, stamp positions, and rotation in IndexedDB. To remove them, use the "…" menu under a photo, or "Remove all" above the list.
 - The site counts page views with Cloudflare Web Analytics, which uses no cookies.

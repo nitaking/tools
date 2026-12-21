@@ -92,6 +92,7 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
 /* ---------- 画面 ---------- */
 {
   const $ = (i) => document.getElementById(i),
+    // 保存済みの設定を引き継ぐため、保存先の名前は date-print のままにする
     KEY = "date-print-fmt",
     KEY2 = "date-print-style",
     KEY3 = "date-print-color";
@@ -168,7 +169,7 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
     demo.h = sample.naturalHeight;
     redraw();
   };
-  sample.src = `/date-print/demo${["", 2, 3][Math.floor(Math.random() * 3)]}.jpg`;
+  sample.src = `/date-stamp/demo${["", 2, 3][Math.floor(Math.random() * 3)]}.jpg`;
   const demo = {
     pic: sample,
     w: 1500,
@@ -217,6 +218,7 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
    使えない時や書き込めない時は、残さずに動く */
   const db = new Promise((r) => {
     try {
+      // 保存済みの写真を引き継ぐため、DB の名前は date-print のままにする
       const q = indexedDB.open("date-print", 1);
       q.onupgradeneeded = () => {
         q.result.createObjectStore("files");
@@ -931,7 +933,7 @@ function drawSample(c, st, color, date = "1998-07-23T00:00", fmt = "ymd") {
         bad,
       };
     return {
-      name: "date-print.zip",
+      name: "date-stamp.zip",
       blob: await makeZip(out),
       count: out.length,
       bad,

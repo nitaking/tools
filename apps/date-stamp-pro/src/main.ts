@@ -78,6 +78,7 @@ const DEFAULTS = {
 type Settings = typeof DEFAULTS;
 const NUMBERS = ["size", "edge", "x", "y", "glow", "quality", "longEdge"] as const;
 const CHECKS = ["keepQuality", "keepSize", "dropGps"] as const;
+// 保存済みの設定を引き継ぐため、保存先の名前は date-print-pro のままにする
 const KEY_SET = "date-print-pro-settings";
 let set: Settings = { ...DEFAULTS };
 try {
@@ -766,6 +767,7 @@ for (const id of CHECKS)
   input(id).onchange = () => change({ [id]: input(id).checked });
 
 /* ---------- プリセット ---------- */
+// 保存済みのプリセットを引き継ぐため、保存先の名前は date-print-pro のままにする
 const KEY = "date-print-pro-presets",
   // 付ける名前は前後の空白を除くので、重ならない
   INITIAL = " ";
@@ -868,7 +870,7 @@ $("save").onclick = async () => {
     }
     const zip = !stop && out.length > 1 ? await makeZip(out) : undefined;
     if (!stop && out.length) {
-      if (zip) download(zip, "date-print-pro.zip");
+      if (zip) download(zip, "date-stamp-pro.zip");
       else download(out[0].blob, out[0].name.split("/").pop()!);
       errors.unshift(MSG.saved(out.length));
     }
@@ -897,7 +899,7 @@ addEventListener("keydown", (e) => {
 let sample: Photo | undefined;
 async function showSample() {
   try {
-    const res = await fetch("/date-print/demo.jpg");
+    const res = await fetch("/date-stamp/demo.jpg");
     if (!res.ok) return;
     // 日付は今日にする
     sample = await load(new File([await res.blob()], "sample.jpg"), "", true);

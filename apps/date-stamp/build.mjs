@@ -3,7 +3,7 @@ import { build } from "esbuild";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { messages } from "./src/messages.ts";
 
-const out = "../../dist/date-print";
+const out = "../../dist/date-stamp";
 
 await build({
   entryPoints: ["src/main.ts"],
