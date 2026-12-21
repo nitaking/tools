@@ -27,7 +27,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/zip
 
-  apps/date-stamp-pro:
+  apps/date-stamp-editor:
     dependencies:
       '@tools/date-stamp':
         specifier: workspace:*

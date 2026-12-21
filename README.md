@@ -11,7 +11,7 @@ The repository is a pnpm workspace monorepo. Each tool is an app under `apps/`, 
 | Tool | What it does | Open | Details |
 |---|---|---|---|
 | Date Stamp (フィルム日付) | Adds a film-camera-style date stamp to photos | [English](https://tools.nitaking.dev/date-stamp/en/), [Japanese](https://tools.nitaking.dev/date-stamp/) | [README](apps/date-stamp/README.md) |
-| Date Stamp Pro (フィルム日付 Pro) | Adds the same stamp on a large preview where you drag it into place, with control over its look and the export | [English](https://tools.nitaking.dev/date-stamp-pro/en/), [Japanese](https://tools.nitaking.dev/date-stamp-pro/) | [README](apps/date-stamp-pro/README.md) |
+| Date Stamp Editor (フィルム日付 Editor) | Adds the same stamp on a large preview where you drag it into place, with control over its look and the export | [English](https://tools.nitaking.dev/date-stamp-editor/en/), [Japanese](https://tools.nitaking.dev/date-stamp-editor/) | [README](apps/date-stamp-editor/README.md) |
 
 ## Structure
 
@@ -24,7 +24,7 @@ apps/
     build.mjs         Bundles the script and writes one page for each language
     src/main.ts       The script
     src/messages.ts   The Japanese and English text
-  date-stamp-pro/     Same layout as date-stamp
+  date-stamp-editor/  Same layout as date-stamp
 packages/
   date-stamp/         Shared code: reads the capture date, formats it, draws the stamp, and exports the photo
   zip/                Shared code: reads and writes ZIP files, and reads dropped folders
