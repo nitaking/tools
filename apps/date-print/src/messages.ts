@@ -69,15 +69,14 @@ const ja = {
 <li><b>75通り</b>橙ドットの色合わせで試した色</li>
 <li><b>6〜21階調</b>実物との色の差（256階調のうち、3スタイル）</li>
 </ul>
-<p>手本の日付には、次の特徴が共通していました。</p>
-<ul>
-<li>棒は、角が少し丸い長方形です。</li>
-<li>縁がくっきりしています。</li>
-<li>橙色の日付は、芯が黄色く、縁が橙色です。</li>
-<li>棒や点ごとに、明るさが少しずつ違います。</li>
-<li>明るい背景の上では、日付が薄くなります。</li>
-<li>日付の上にも、フィルムの粒子が乗ります。</li>
-</ul>
+<h3>実物と見比べる</h3>
+<p>左が実物の写真から切り抜いた日付、右がこのツールで描いた日付です。右は、実物と同じ日付を同じ字の高さで、実物の背景に近い色の上に描きました。</p>
+<figure><img src="/date-print/compare-seg-orange.webp" alt="橙セグの比較。左が実物、右がこのツール" width="888" height="325" loading="lazy"><figcaption><b>橙セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a></figcaption></figure>
+<figure><img src="/date-print/compare-seg-red.webp" alt="赤セグの比較。左が実物、右がこのツール" width="888" height="573" loading="lazy"><figcaption><b>赤セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a>、<a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a>、<a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a>、<a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a></figcaption></figure>
+<figure><img src="/date-print/compare-thin-orange.webp" alt="橙細セグの比較。左が実物、右がこのツール" width="888" height="398" loading="lazy"><figcaption><b>橙細セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a>（CC BY-NC-ND 2.0）</figcaption></figure>
+<figure><img src="/date-print/compare-dot-orange.webp" alt="橙ドットの比較。左が実物、右がこのツール" width="888" height="577" loading="lazy"><figcaption><b>橙ドット</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a>、<a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a>、<a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a>、<a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a>（CC BY-NC-SA 2.0）</figcaption></figure>
+<figure><img src="/date-print/compare-dot-yellow.webp" alt="黄ドットの比較。左が実物、右がこのツール" width="888" height="105" loading="lazy"><figcaption><b>黄ドット</b> 実物の写真：<a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a></figcaption></figure>
+<p>実物の写真は、比較のために日付の部分だけを引用しています。写真の権利はそれぞれの撮影者にあります。</p>
 <h3>形を比べた結果</h3>
 <table>
 <tr><th scope="col">項目</th><th scope="col">実物</th><th scope="col">このツール</th></tr>
@@ -273,15 +272,14 @@ const en: typeof ja = {
 <li><b>75 colors</b>Tried while matching the orange dot color</li>
 <li><b>6–21 levels</b>Color difference from the real stamps, out of 256 levels, in 3 styles</li>
 </ul>
-<p>The stamps in these photos had these points in common:</p>
-<ul>
-<li>Each bar is a rectangle with slightly rounded corners.</li>
-<li>The edges are sharp.</li>
-<li>In orange stamps, the core is yellow and the rim is orange.</li>
-<li>Each bar or dot differs a little in brightness.</li>
-<li>Over bright backgrounds, the stamp fades.</li>
-<li>Film grain shows on the digits too.</li>
-</ul>
+<h3>Side by side with the real stamps</h3>
+<p>On the left is the date stamp cut out of a real photo. On the right is the stamp that this tool draws: the same date, at the same digit height, over a color close to the background of the real stamp.</p>
+<figure><img src="/date-print/compare-seg-orange.webp" alt="Orange segment compared. Real stamps on the left, this tool on the right" width="888" height="325" loading="lazy"><figcaption><b>Orange segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a></figcaption></figure>
+<figure><img src="/date-print/compare-seg-red.webp" alt="Red segment compared. Real stamps on the left, this tool on the right" width="888" height="573" loading="lazy"><figcaption><b>Red segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a>, <a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a>, <a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a>, <a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a></figcaption></figure>
+<figure><img src="/date-print/compare-thin-orange.webp" alt="Orange thin segment compared. Real stamps on the left, this tool on the right" width="888" height="398" loading="lazy"><figcaption><b>Orange thin segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a> (CC BY-NC-ND 2.0)</figcaption></figure>
+<figure><img src="/date-print/compare-dot-orange.webp" alt="Orange dot compared. Real stamps on the left, this tool on the right" width="888" height="577" loading="lazy"><figcaption><b>Orange dot</b> Real photos, from the top: <a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a>, <a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a>, <a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a>, <a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a> (CC BY-NC-SA 2.0)</figcaption></figure>
+<figure><img src="/date-print/compare-dot-yellow.webp" alt="Yellow dot compared. Real stamps on the left, this tool on the right" width="888" height="105" loading="lazy"><figcaption><b>Yellow dot</b> Real photo: <a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a></figcaption></figure>
+<p>Only the date stamp of each real photo is quoted here, for comparison. Each photo belongs to its photographer.</p>
 <h3>Shape compared</h3>
 <table>
 <tr><th scope="col">Item</th><th scope="col">Real photos</th><th scope="col">This tool</th></tr>
