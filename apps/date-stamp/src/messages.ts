@@ -12,6 +12,8 @@ const ja = {
   otherPath: "/date-stamp/en/",
   otherLang: "en",
   otherLabel: "English",
+  homePath: "/",
+  homeLabel: "ツール一覧",
 
   h1: "フィルム日付",
   add: "写真を追加",
@@ -225,6 +227,8 @@ const en: typeof ja = {
   otherPath: "/date-stamp/",
   otherLang: "ja",
   otherLabel: "日本語",
+  homePath: "/en/",
+  homeLabel: "All tools",
 
   h1: "Date Stamp",
   add: "Add photos",

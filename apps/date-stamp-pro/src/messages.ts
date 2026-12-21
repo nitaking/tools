@@ -9,6 +9,8 @@ const ja = {
   otherPath: "/date-stamp-pro/en/",
   otherLang: "en",
   otherLabel: "English",
+  homePath: "/",
+  homeLabel: "ツール一覧",
 
   add: "写真を追加",
   all: "すべて選択",
@@ -124,6 +126,8 @@ const en: typeof ja = {
   otherPath: "/date-stamp-pro/",
   otherLang: "ja",
   otherLabel: "日本語",
+  homePath: "/en/",
+  homeLabel: "All tools",
 
   add: "Add photos",
   all: "Select all",
