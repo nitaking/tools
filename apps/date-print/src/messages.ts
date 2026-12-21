@@ -67,15 +67,16 @@ const ja = {
 <li><span>測った実物の写真</span><b>14<small>枚</small></b></li>
 <li><span>写真を撮ったカメラ</span><b>5<small>機種以上</small></b></li>
 <li><span>橙ドットで試した色</span><b>75<small>通り</small></b></li>
-<li><span>実物との色の差</span><b>8<small>%以内</small></b><em>256階調のうち6〜21階調</em></li>
+<li><span>色の一致度の平均</span><b>93<small>%</small></b><em>写真ごとに85〜98%</em></li>
 </ul>
 <h3>実物と見比べる</h3>
 <p>計測に使った14枚をすべて並べました。左が実物の写真から切り抜いた日付、右がこのツールで描いた日付です。右は、実物と同じ日付を同じ字の高さで、実物の背景に近い色の上に描きました。</p>
-<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-seg-orange.webp" alt="橙セグの比較。左が実物、右がこのツール" width="888" height="325" loading="lazy"><figcaption><b>橙セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a></figcaption></figure>
-<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-seg-red.webp" alt="赤セグの比較。左が実物、右がこのツール" width="888" height="568" loading="lazy"><figcaption><b>赤セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a>、<a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a>、<a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a>、<a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a></figcaption></figure>
-<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-thin-orange.webp" alt="橙細セグの比較。左が実物、右がこのツール" width="888" height="398" loading="lazy"><figcaption><b>橙細セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a>、<a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a>（CC BY-NC-ND 2.0）</figcaption></figure>
-<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-dot-orange.webp" alt="橙ドットの比較。左が実物、右がこのツール" width="888" height="577" loading="lazy"><figcaption><b>橙ドット</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a>、<a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a>、<a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a>、<a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a>（CC BY-NC-SA 2.0）</figcaption></figure>
-<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-dot-yellow.webp" alt="黄ドットの比較。左が実物、右がこのツール" width="888" height="105" loading="lazy"><figcaption><b>黄ドット</b> 実物の写真：<a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a></figcaption></figure>
+<p>撮影者名の横の数字は、色の一致度です。日付の芯と縁の色を赤・緑・青の256階調で比べ、差の平均が0なら100%、255なら0%としました。形の違いは含みません。</p>
+<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-seg-orange.webp" alt="橙セグの比較。左が実物、右がこのツール" width="888" height="325" loading="lazy"><figcaption><b>橙セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a> <span class="score">94%</span>、<a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">97%</span></figcaption></figure>
+<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-seg-red.webp" alt="赤セグの比較。左が実物、右がこのツール" width="888" height="568" loading="lazy"><figcaption><b>赤セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">98%</span>、<a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">96%</span>、<a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a> <span class="score">94%</span>、<a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a> <span class="score">91%</span></figcaption></figure>
+<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-thin-orange.webp" alt="橙細セグの比較。左が実物、右がこのツール" width="888" height="398" loading="lazy"><figcaption><b>橙細セグ</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a> <span class="score">89%</span>、<a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a> <span class="score">88%</span>、<a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a> <span class="score">95%</span>（CC BY-NC-ND 2.0）</figcaption></figure>
+<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-dot-orange.webp" alt="橙ドットの比較。左が実物、右がこのツール" width="888" height="577" loading="lazy"><figcaption><b>橙ドット</b> 実物の写真（上から）：<a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a> <span class="score">96%</span>、<a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a> <span class="score">85%</span>、<a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a> <span class="score">93%</span>、<a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a> <span class="score">88%</span>（CC BY-NC-SA 2.0）</figcaption></figure>
+<figure><div class="cols"><span>実物</span><span>このツール</span></div><img src="/date-print/compare-dot-yellow.webp" alt="黄ドットの比較。左が実物、右がこのツール" width="888" height="105" loading="lazy"><figcaption><b>黄ドット</b> 実物の写真：<a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a> <span class="score">95%</span></figcaption></figure>
 <p>実物の写真は、比較のために日付の部分だけを引用しています。写真の権利はそれぞれの撮影者にあります。</p>
 <h3>形を比べた結果</h3>
 <table>
@@ -88,14 +89,16 @@ const ja = {
 <tr><th scope="row">橙ドットの点の縁がぼける幅（字の高さが約30pxの時）</th><td>1.30〜1.61px</td><td>1.32〜1.52px</td></tr>
 </table>
 <h3>色を比べた結果</h3>
-<p>芯と縁の色を、赤・緑・青のそれぞれ256階調で実物と比べました。</p>
+<p>上の14枚の色の一致度を、スタイルごとにまとめました。</p>
 <table>
-<tr><th scope="col">スタイル</th><th scope="col">測った実物</th><th scope="col">色の差（最大）</th></tr>
-<tr><th scope="row">橙細セグ</th><td>3枚</td><td>16階調（3枚の平均との差）</td></tr>
-<tr><th scope="row">橙ドット</th><td>4枚</td><td>21階調（4枚の平均との差）</td></tr>
-<tr><th scope="row">黄ドット</th><td>1枚</td><td>6階調</td></tr>
+<tr><th scope="col">スタイル</th><th scope="col">測った実物</th><th scope="col">一致度の平均</th><th scope="col">写真ごとの幅</th></tr>
+<tr><th scope="row">橙セグ</th><td>2枚</td><td>96%</td><td>94〜97%</td></tr>
+<tr><th scope="row">赤セグ</th><td>4枚</td><td>94%</td><td>91〜98%</td></tr>
+<tr><th scope="row">橙細セグ</th><td>3枚</td><td>91%</td><td>88〜95%</td></tr>
+<tr><th scope="row">橙ドット</th><td>4枚</td><td>91%</td><td>85〜96%</td></tr>
+<tr><th scope="row">黄ドット</th><td>1枚</td><td>95%</td><td>—</td></tr>
 </table>
-<p>橙ドットの実物は、4枚の間でも芯の色が最大96階調違います。橙セグと赤セグの色も実物に合わせましたが、差は数値にしていません。</p>
+<p>実物同士も色がそろっているわけではありません。橙ドットの実物は、4枚の間でも芯の色が最大96階調違います。</p>
 <dl>
 <dt>橙セグ</dt><dd>橙色の7セグメント表示です。</dd>
 <dt>赤セグ</dt><dd>赤い7セグメント表示です。</dd>
@@ -270,15 +273,16 @@ const en: typeof ja = {
 <li><span>Real photos measured</span><b>14</b></li>
 <li><span>Camera models</span><b>5<small>or more</small></b></li>
 <li><span>Dot colors tried</span><b>75</b></li>
-<li><span>Color difference</span><b>8%<small>or less</small></b><em>6–21 of 256 levels</em></li>
+<li><span>Mean color match</span><b>93%</b><em>85–98% by photo</em></li>
 </ul>
 <h3>Side by side with the real stamps</h3>
 <p>All 14 measured photos are shown here. On the left is the date stamp cut out of a real photo. On the right is the stamp that this tool draws: the same date, at the same digit height, over a color close to the background of the real stamp.</p>
-<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-seg-orange.webp" alt="Orange segment compared. Real stamps on the left, this tool on the right" width="888" height="325" loading="lazy"><figcaption><b>Orange segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a></figcaption></figure>
-<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-seg-red.webp" alt="Red segment compared. Real stamps on the left, this tool on the right" width="888" height="568" loading="lazy"><figcaption><b>Red segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a>, <a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a>, <a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a>, <a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a></figcaption></figure>
-<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-thin-orange.webp" alt="Orange thin segment compared. Real stamps on the left, this tool on the right" width="888" height="398" loading="lazy"><figcaption><b>Orange thin segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a>, <a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a> (CC BY-NC-ND 2.0)</figcaption></figure>
-<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-dot-orange.webp" alt="Orange dot compared. Real stamps on the left, this tool on the right" width="888" height="577" loading="lazy"><figcaption><b>Orange dot</b> Real photos, from the top: <a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a>, <a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a>, <a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a>, <a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a> (CC BY-NC-SA 2.0)</figcaption></figure>
-<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-dot-yellow.webp" alt="Yellow dot compared. Real stamps on the left, this tool on the right" width="888" height="105" loading="lazy"><figcaption><b>Yellow dot</b> Real photo: <a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a></figcaption></figure>
+<p>The number next to each photographer is the color match. We compared the core and rim colors on 256 levels each of red, green, and blue: a mean difference of 0 is 100%, and 255 is 0%. It does not cover differences in shape.</p>
+<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-seg-orange.webp" alt="Orange segment compared. Real stamps on the left, this tool on the right" width="888" height="325" loading="lazy"><figcaption><b>Orange segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/25919108412/" target="_blank" rel="noopener">beccachairin</a> <span class="score">94%</span>, <a href="https://www.flickr.com/photos/90524886@N00/34355076422/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">97%</span></figcaption></figure>
+<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-seg-red.webp" alt="Red segment compared. Real stamps on the left, this tool on the right" width="888" height="568" loading="lazy"><figcaption><b>Red segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/90524886@N00/26839163982/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">98%</span>, <a href="https://www.flickr.com/photos/90524886@N00/26899560156/" target="_blank" rel="noopener">Mindori Photographic</a> <span class="score">96%</span>, <a href="https://www.flickr.com/photos/andyb/53716070863/" target="_blank" rel="noopener">helloandyhihi</a> <span class="score">94%</span>, <a href="https://www.flickr.com/photos/195367010@N08/55709531202/" target="_blank" rel="noopener">somogyi.laszlo</a> <span class="score">91%</span></figcaption></figure>
+<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-thin-orange.webp" alt="Orange thin segment compared. Real stamps on the left, this tool on the right" width="888" height="398" loading="lazy"><figcaption><b>Orange thin segment</b> Real photos, from the top: <a href="https://www.flickr.com/photos/beccatheswimmer/23601756320/" target="_blank" rel="noopener">beccachairin</a> <span class="score">89%</span>, <a href="https://www.flickr.com/photos/beccatheswimmer/23269280884/" target="_blank" rel="noopener">beccachairin</a> <span class="score">88%</span>, <a href="https://www.flickr.com/photos/agdemesa/9704028339/" target="_blank" rel="noopener">agdemesaphoto</a> <span class="score">95%</span> (CC BY-NC-ND 2.0)</figcaption></figure>
+<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-dot-orange.webp" alt="Orange dot compared. Real stamps on the left, this tool on the right" width="888" height="577" loading="lazy"><figcaption><b>Orange dot</b> Real photos, from the top: <a href="https://www.flickr.com/photos/153721585@N08/27046217219/" target="_blank" rel="noopener">acxmcc</a> <span class="score">96%</span>, <a href="https://www.flickr.com/photos/153721585@N08/38791407742/" target="_blank" rel="noopener">acxmcc</a> <span class="score">85%</span>, <a href="https://www.flickr.com/photos/148736043@N05/33130895410/" target="_blank" rel="noopener">hashbrownbby</a> <span class="score">93%</span>, <a href="https://www.flickr.com/photos/charleylhasa/5715923037/" target="_blank" rel="noopener">Charley Lhasa</a> <span class="score">88%</span> (CC BY-NC-SA 2.0)</figcaption></figure>
+<figure><div class="cols"><span>Real</span><span>This tool</span></div><img src="/date-print/compare-dot-yellow.webp" alt="Yellow dot compared. Real stamps on the left, this tool on the right" width="888" height="105" loading="lazy"><figcaption><b>Yellow dot</b> Real photo: <a href="https://www.flickr.com/photos/redspotted/47403781521/" target="_blank" rel="noopener">redspotted</a> <span class="score">95%</span></figcaption></figure>
 <p>Only the date stamp of each real photo is quoted here, for comparison. Each photo belongs to its photographer.</p>
 <h3>Shape compared</h3>
 <table>
@@ -291,14 +295,16 @@ const en: typeof ja = {
 <tr><th scope="row">Width of the blurred edge of one orange dot, at a digit height of about 30 px</th><td>1.30–1.61 px</td><td>1.32–1.52 px</td></tr>
 </table>
 <h3>Color compared</h3>
-<p>We compared the core and rim colors with the real stamps, on 256 levels each of red, green, and blue.</p>
+<p>The color match of the 14 photos above, by style.</p>
 <table>
-<tr><th scope="col">Style</th><th scope="col">Real photos</th><th scope="col">Largest color difference</th></tr>
-<tr><th scope="row">Orange thin segment</th><td>3</td><td>16 levels, from the average of the 3 photos</td></tr>
-<tr><th scope="row">Orange dot</th><td>4</td><td>21 levels, from the average of the 4 photos</td></tr>
-<tr><th scope="row">Yellow dot</th><td>1</td><td>6 levels</td></tr>
+<tr><th scope="col">Style</th><th scope="col">Real photos</th><th scope="col">Mean match</th><th scope="col">Range by photo</th></tr>
+<tr><th scope="row">Orange segment</th><td>2</td><td>96%</td><td>94–97%</td></tr>
+<tr><th scope="row">Red segment</th><td>4</td><td>94%</td><td>91–98%</td></tr>
+<tr><th scope="row">Orange thin segment</th><td>3</td><td>91%</td><td>88–95%</td></tr>
+<tr><th scope="row">Orange dot</th><td>4</td><td>91%</td><td>85–96%</td></tr>
+<tr><th scope="row">Yellow dot</th><td>1</td><td>95%</td><td>—</td></tr>
 </table>
-<p>The four real orange dot stamps differ from each other by up to 96 levels in the core. The orange segment and red segment colors were also matched to real stamps, but their difference was not measured as a number.</p>
+<p>The real stamps do not share one color either. The four real orange dot stamps differ from each other by up to 96 levels in the core.</p>
 <dl>
 <dt>Orange segment</dt><dd>An orange 7-segment display.</dd>
 <dt>Red segment</dt><dd>A red 7-segment display.</dd>
