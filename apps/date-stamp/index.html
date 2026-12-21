@@ -105,6 +105,9 @@
         color: var(--dim);
         font-size: 14px;
       }
+      .lang + .lang {
+        margin-left: 0;
+      }
       .btn {
         min-height: 44px;
         padding: 8px 20px;
@@ -965,6 +968,7 @@
   <body>
     <header>
       <h1>{{h1}}</h1>
+      <a class="lang" href="{{homePath}}">{{homeLabel}}</a>
       <a class="lang" href="{{otherPath}}" lang="{{otherLang}}" hreflang="{{otherLang}}">{{otherLabel}}</a>
       <button class="btn sub" id="pick" type="button" hidden>
         {{add}}
