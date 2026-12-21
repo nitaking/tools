@@ -1,4 +1,4 @@
-# Date Stamp (日付プリント)
+# Date Stamp (フィルム日付)
 
 Date Stamp adds a film-camera-style date stamp to photos. It runs in the browser.
 

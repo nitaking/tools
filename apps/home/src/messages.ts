@@ -4,7 +4,7 @@ const ja = {
   lang: "ja",
   title: "ブラウザで動く小さなツール | tools.nitaking.dev",
   description:
-    "写真にフィルムカメラ風の日付を入れる「日付プリント」など、ブラウザの中だけで動く小さなツールの一覧。",
+    "写真にフィルムカメラ風の日付を入れる「フィルム日付」など、ブラウザの中だけで動く小さなツールの一覧。",
   path: "/",
   otherPath: "/en/",
   otherLang: "en",
@@ -14,11 +14,11 @@ const ja = {
   lead: "写真はブラウザの中だけで処理し、外部に送信しません。",
 
   dateStampPath: "/date-stamp/",
-  dateStampName: "日付プリント",
+  dateStampName: "フィルム日付",
   dateStampText:
     "写真にフィルムカメラ風の日付を焼き込みます。まとめてドロップすると、撮影日がすべての写真に入ります。",
   dateStampProPath: "/date-stamp-pro/",
-  dateStampProName: "日付プリント Pro",
+  dateStampProName: "フィルム日付 Pro",
   dateStampProText:
     "日付の大きさ・位置・色・にじみを、写真の上で直接決められます。画質と画像サイズも指定できます。",
 };

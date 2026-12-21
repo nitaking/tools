@@ -3,7 +3,7 @@
 
 const ja = {
   lang: "ja",
-  title: "日付プリント",
+  title: "フィルム日付",
   description:
     "写真にフィルムカメラ風の日付を焼き込むツール。写真・フォルダ・ZIPをまとめてドロップすると、撮影日がすべての写真に入り、1回の操作で保存できる。",
   search:
@@ -13,7 +13,7 @@ const ja = {
   otherLang: "en",
   otherLabel: "English",
 
-  h1: "日付プリント",
+  h1: "フィルム日付",
   add: "写真を追加",
   demoAlt: "右下にオレンジ色の日付が入ったサンプル写真",
   heading: "写真をまとめて<wbr />ドロップ",

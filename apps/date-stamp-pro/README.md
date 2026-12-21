@@ -1,4 +1,4 @@
-# Date Stamp Pro (日付プリント Pro)
+# Date Stamp Pro (フィルム日付 Pro)
 
 Date Stamp Pro adds a film-camera-style date stamp to photos. You place the stamp directly on the photo, and fine settings are one click away. It runs in the browser and is designed for desktop screens.
 
