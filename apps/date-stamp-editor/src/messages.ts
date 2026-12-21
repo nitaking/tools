@@ -2,11 +2,11 @@
 
 const ja = {
   lang: "ja",
-  title: "フィルム日付 Pro",
+  title: "フィルム日付 Editor",
   description:
     "写真にフィルムカメラ風の日付を入れるツール。日付の大きさ・位置・色・にじみを写真の上で直接決めて、まとめて書き出せる。画質と画像サイズの指定や、時刻のずれ直しもできる。",
-  path: "/date-stamp-pro/",
-  otherPath: "/date-stamp-pro/en/",
+  path: "/date-stamp-editor/",
+  otherPath: "/date-stamp-editor/en/",
   otherLang: "en",
   otherLabel: "English",
 
@@ -117,11 +117,11 @@ const ja = {
 
 const en: typeof ja = {
   lang: "en",
-  title: "Date Stamp Pro",
+  title: "Date Stamp Editor",
   description:
     "Add a film-camera-style date stamp to photos. Drag the stamp on the photo to place and resize it, pick a look, and export all photos at once. You can also set the quality and image size, and shift the time.",
-  path: "/date-stamp-pro/en/",
-  otherPath: "/date-stamp-pro/",
+  path: "/date-stamp-editor/en/",
+  otherPath: "/date-stamp-editor/",
   otherLang: "ja",
   otherLabel: "日本語",
 

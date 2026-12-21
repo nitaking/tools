@@ -2,6 +2,10 @@
 /date-print /date-stamp/ 301
 /date-print/ /date-stamp/ 301
 /date-print/* /date-stamp/:splat 301
-/date-print-pro /date-stamp-pro/ 301
-/date-print-pro/ /date-stamp-pro/ 301
-/date-print-pro/* /date-stamp-pro/:splat 301
+# date-print-pro と date-stamp-pro は、名前を date-stamp-editor に変えた
+/date-print-pro /date-stamp-editor/ 301
+/date-print-pro/ /date-stamp-editor/ 301
+/date-print-pro/* /date-stamp-editor/:splat 301
+/date-stamp-pro /date-stamp-editor/ 301
+/date-stamp-pro/ /date-stamp-editor/ 301
+/date-stamp-pro/* /date-stamp-editor/:splat 301

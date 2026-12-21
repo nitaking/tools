@@ -870,7 +870,7 @@ $("save").onclick = async () => {
     }
     const zip = !stop && out.length > 1 ? await makeZip(out) : undefined;
     if (!stop && out.length) {
-      if (zip) download(zip, "date-stamp-pro.zip");
+      if (zip) download(zip, "date-stamp-editor.zip");
       else download(out[0].blob, out[0].name.split("/").pop()!);
       errors.unshift(MSG.saved(out.length));
     }

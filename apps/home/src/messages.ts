@@ -17,9 +17,9 @@ const ja = {
   dateStampName: "フィルム日付",
   dateStampText:
     "写真にフィルムカメラ風の日付を焼き込みます。まとめてドロップすると、撮影日がすべての写真に入ります。",
-  dateStampProPath: "/date-stamp-pro/",
-  dateStampProName: "フィルム日付 Pro",
-  dateStampProText:
+  dateStampEditorPath: "/date-stamp-editor/",
+  dateStampEditorName: "フィルム日付 Editor",
+  dateStampEditorText:
     "日付の大きさ・位置・色・にじみを、写真の上で直接決められます。画質と画像サイズも指定できます。",
 };
 
@@ -40,9 +40,9 @@ const en: typeof ja = {
   dateStampName: "Date Stamp",
   dateStampText:
     "Adds a film camera date stamp to your photos. Drop them all at once, and each photo gets the date it was taken.",
-  dateStampProPath: "/date-stamp-pro/en/",
-  dateStampProName: "Date Stamp Pro",
-  dateStampProText:
+  dateStampEditorPath: "/date-stamp-editor/en/",
+  dateStampEditorName: "Date Stamp Editor",
+  dateStampEditorText:
     "Set the size, position, color, and glow of the stamp directly on the photo. You can also choose the export quality and image size.",
 };
 
