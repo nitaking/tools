@@ -64,10 +64,10 @@ const ja = {
   aboutHeading: "実物を測って作った日付",
   aboutBody: `<p>フィルムカメラが焼き込んだ本物の日付を14枚の写真から測り、1枚ずつ並べて見比べながら、色、線の太さ、にじみ、明るい背景での薄まり方を合わせました。</p>
 <ul class="stats">
-<li><b>14枚</b>測った実物のフィルム写真</li>
-<li><b>5機種以上</b>手本の写真を撮ったカメラ</li>
-<li><b>75通り</b>橙ドットの色合わせで試した色</li>
-<li><b>8%以内</b>実物との色の差（256階調のうち6〜21階調、3スタイル）</li>
+<li><span>測った実物の写真</span><b>14<small>枚</small></b></li>
+<li><span>写真を撮ったカメラ</span><b>5<small>機種以上</small></b></li>
+<li><span>橙ドットで試した色</span><b>75<small>通り</small></b></li>
+<li><span>実物との色の差</span><b>8<small>%以内</small></b><em>256階調のうち6〜21階調</em></li>
 </ul>
 <h3>実物と見比べる</h3>
 <p>計測に使った14枚をすべて並べました。左が実物の写真から切り抜いた日付、右がこのツールで描いた日付です。右は、実物と同じ日付を同じ字の高さで、実物の背景に近い色の上に描きました。</p>
@@ -267,10 +267,10 @@ const en: typeof ja = {
   aboutHeading: "Measured from real film photos",
   aboutBody: `<p>We measured the date stamps that film cameras printed on 14 real photos. Then we put each one next to ours, and matched the color, the stroke width, the glow, and how the stamp fades over bright backgrounds.</p>
 <ul class="stats">
-<li><b>14 photos</b>Real film photos measured</li>
-<li><b>5+ cameras</b>Camera models that took the photos</li>
-<li><b>75 colors</b>Tried while matching the orange dot color</li>
-<li><b>Within 8%</b>Color difference from the real stamps: 6–21 of 256 levels, in 3 styles</li>
+<li><span>Real photos measured</span><b>14</b></li>
+<li><span>Camera models</span><b>5<small>or more</small></b></li>
+<li><span>Dot colors tried</span><b>75</b></li>
+<li><span>Color difference</span><b>8%<small>or less</small></b><em>6–21 of 256 levels</em></li>
 </ul>
 <h3>Side by side with the real stamps</h3>
 <p>All 14 measured photos are shown here. On the left is the date stamp cut out of a real photo. On the right is the stamp that this tool draws: the same date, at the same digit height, over a color close to the background of the real stamp.</p>
